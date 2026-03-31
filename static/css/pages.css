@@ -1,0 +1,402 @@
+/* ═══════════════════════════════════════════════════════════
+   iWallet — Page-Specific Styles
+   ═══════════════════════════════════════════════════════════ */
+
+/* ─── Dashboard ─── */
+.dashboard-balance {
+    text-align: center;
+    padding: var(--space-xl) var(--space-lg);
+    background: linear-gradient(135deg, var(--color-surface), var(--color-surface-elevated));
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--color-border-light);
+    margin-bottom: var(--space-lg);
+    position: relative;
+    overflow: hidden;
+}
+
+.dashboard-balance::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -30%;
+    width: 200px;
+    height: 200px;
+    background: radial-gradient(circle, var(--color-primary-ghost) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+.balance-label {
+    font-size: var(--font-sm);
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.balance-amount {
+    font-size: 3.5rem;
+    font-weight: 700;
+    margin: var(--space-md) 0;
+    letter-spacing: -1px;
+}
+
+.balance-sub {
+    font-size: var(--font-sm);
+    color: var(--color-text-muted);
+}
+
+.chart-container {
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    border: 1px solid var(--color-border-light);
+    margin-bottom: var(--space-lg);
+}
+
+.chart-container canvas {
+    width: 100% !important;
+    height: auto !important;
+}
+
+.chart-title {
+    font-size: var(--font-md);
+    font-weight: 600;
+    margin-bottom: var(--space-md);
+}
+
+.chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm) var(--space-md);
+    margin-top: var(--space-md);
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--font-xs);
+    color: var(--color-text-secondary);
+}
+
+.legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+/* ─── Transactions ─── */
+.txn-filters {
+    display: flex;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md);
+    overflow-x: auto;
+    padding-bottom: var(--space-xs);
+    -webkit-overflow-scrolling: touch;
+}
+
+.txn-filters::-webkit-scrollbar { display: none; }
+
+.txn-summary-row {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--space-sm) 0;
+    font-size: var(--font-sm);
+}
+
+.txn-amount-expense {
+    color: var(--color-expense);
+}
+
+.txn-amount-income {
+    color: var(--color-income);
+}
+
+/* ─── Categories ─── */
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: var(--space-md);
+}
+
+.category-card {
+    text-align: center;
+    padding: var(--space-lg) var(--space-md);
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border-light);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.category-card:hover {
+    border-color: var(--color-primary);
+    transform: translateY(-2px);
+}
+
+.category-emoji {
+    font-size: 2.5rem;
+    margin-bottom: var(--space-sm);
+}
+
+.category-name {
+    font-size: var(--font-sm);
+    font-weight: 500;
+}
+
+.category-add {
+    border: 2px dashed var(--color-border);
+    background: transparent;
+    color: var(--color-text-muted);
+}
+
+.category-add:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+/* ─── Reports ─── */
+.report-stat-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-md) 0;
+    border-bottom: 1px solid var(--color-border-light);
+}
+
+.report-stat-row:last-child {
+    border-bottom: none;
+}
+
+.report-category-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-sm) 0;
+}
+
+.report-bar-track {
+    flex: 1;
+    height: 24px;
+    background: var(--color-surface-elevated);
+    border-radius: var(--radius-full);
+    overflow: hidden;
+}
+
+.report-bar-fill {
+    height: 100%;
+    border-radius: var(--radius-full);
+    display: flex;
+    align-items: center;
+    padding-left: var(--space-sm);
+    font-size: var(--font-xs);
+    font-weight: 600;
+    color: white;
+    min-width: fit-content;
+    transition: width var(--transition-slow) ease;
+}
+
+/* ─── Savings & Loans ─── */
+.goal-card {
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    border: 1px solid var(--color-border-light);
+    margin-bottom: var(--space-md);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.goal-card:hover {
+    border-color: var(--color-primary);
+}
+
+.goal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-md);
+}
+
+.goal-name {
+    font-weight: 600;
+}
+
+.goal-amounts {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--font-sm);
+    color: var(--color-text-secondary);
+    margin-top: var(--space-sm);
+}
+
+.loan-summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-md);
+    margin-bottom: var(--space-lg);
+}
+
+.loan-summary-card {
+    text-align: center;
+    padding: var(--space-lg) var(--space-md);
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border-light);
+}
+
+.loan-summary-label {
+    font-size: var(--font-xs);
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: var(--space-xs);
+}
+
+.loan-summary-amount {
+    font-size: var(--font-xl);
+    font-weight: 700;
+}
+
+.loan-summary-count {
+    font-size: var(--font-xs);
+    color: var(--color-text-muted);
+    margin-top: var(--space-xs);
+}
+
+.loan-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    padding: var(--space-md);
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border-light);
+    margin-bottom: var(--space-sm);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.loan-card:hover {
+    border-color: var(--color-primary);
+    transform: translateY(-1px);
+}
+
+.loan-card.loan-paid {
+    opacity: 0.6;
+}
+
+.loan-card.loan-overdue {
+    border-color: rgba(239, 68, 68, 0.3);
+}
+
+.loan-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.loan-card-person {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.loan-card-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    background: var(--color-surface-elevated);
+}
+
+.loan-card-name {
+    font-weight: 600;
+    font-size: var(--font-sm);
+}
+
+.loan-card-direction {
+    font-size: var(--font-xs);
+    color: var(--color-text-muted);
+}
+
+.loan-card-amount {
+    font-weight: 700;
+    font-size: var(--font-lg);
+}
+
+.loan-card-footer {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    flex-wrap: wrap;
+}
+
+/* ─── Share Page ─── */
+.share-card {
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    border: 1px solid var(--color-border-light);
+    margin-bottom: var(--space-md);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.share-card:hover {
+    border-color: var(--color-primary);
+    transform: translateY(-2px);
+}
+
+.share-card .insight-emoji {
+    font-size: 2rem;
+    margin-bottom: var(--space-sm);
+}
+
+.share-card .insight-title {
+    font-weight: 600;
+    margin-bottom: var(--space-xs);
+}
+
+.share-card .insight-text {
+    font-size: var(--font-sm);
+    color: var(--color-text-secondary);
+}
+
+.template-picker {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: var(--space-sm);
+    margin: var(--space-md) 0;
+}
+
+.template-thumb {
+    aspect-ratio: 9/16;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--color-border);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    overflow: hidden;
+    position: relative;
+}
+
+.template-thumb.active {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px var(--color-primary-ghost);
+}
+
+.share-preview {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin: var(--space-md) 0;
+    box-shadow: var(--shadow-lg);
+}
+
+.share-preview img {
+    width: 100%;
+    display: block;
+}
+

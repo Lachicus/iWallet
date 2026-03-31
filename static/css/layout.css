@@ -1,0 +1,368 @@
+/* ═══════════════════════════════════════════════════════════
+   iWallet — Layout (Navigation, Grid, Responsive)
+   ═══════════════════════════════════════════════════════════ */
+
+/* ─── Auth Layout ─── */
+.auth-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: var(--space-lg);
+    background: var(--color-bg);
+}
+
+.auth-logo {
+    text-align: center;
+    margin-bottom: var(--space-xl);
+    animation: slideUp 0.6s ease both;
+}
+
+.auth-logo img {
+    width: 90px;
+    height: 90px;
+    margin: 0 auto var(--space-md);
+}
+
+.auth-title {
+    font-size: var(--font-3xl);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+}
+
+.auth-subtitle {
+    color: var(--color-text-secondary);
+    font-size: var(--font-md);
+    margin-top: var(--space-xs);
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 380px;
+    background: var(--color-surface);
+    border-radius: var(--radius-xl);
+    padding: var(--space-xl);
+    box-shadow: var(--shadow-xl);
+    animation: slideUp 0.6s ease 0.1s both;
+}
+
+.auth-tabs {
+    display: flex;
+    background: var(--color-surface-elevated);
+    border-radius: var(--radius-md);
+    padding: 3px;
+    margin-bottom: var(--space-lg);
+}
+
+.auth-tab {
+    flex: 1;
+    padding: 8px;
+    text-align: center;
+    font-size: var(--font-sm);
+    font-weight: 600;
+    border-radius: 10px;
+    color: var(--color-text-secondary);
+    transition: all var(--transition-fast);
+}
+
+.auth-tab.active {
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: 0 3px 8px rgba(0,0,0,0.12), 0 3px 1px rgba(0,0,0,0.04);
+}
+
+.auth-form {
+    margin-top: var(--space-md);
+}
+
+.auth-error {
+    margin-top: var(--space-md);
+    padding: 12px;
+    background: rgba(255, 59, 48, 0.1);
+    border-radius: var(--radius-sm);
+    color: var(--color-expense);
+    font-size: var(--font-sm);
+    text-align: center;
+    font-weight: 500;
+}
+
+/* ─── Top Bar ─── */
+.top-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--top-bar-height);
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 0.5px solid var(--glass-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 var(--space-md);
+    z-index: 500;
+}
+
+.top-bar-left {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.top-bar-logo {
+    width: 28px;
+    height: 28px;
+}
+
+.top-bar-title {
+    font-size: var(--font-lg);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.top-bar-right {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* ─── Bottom Navigation ─── */
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: var(--bottom-nav-height);
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 0.5px solid var(--glass-border);
+    display: flex;
+    align-items: flex-start;
+    padding-top: 8px;
+    justify-content: space-around;
+    z-index: 500;
+    padding-bottom: env(safe-area-inset-bottom, 20px);
+}
+
+.nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 0;
+    min-width: 64px;
+    color: var(--color-text-muted);
+    transition: color var(--transition-fast);
+}
+
+.nav-item.active {
+    color: var(--color-primary);
+}
+
+.nav-icon {
+    font-size: 1.4rem;
+    line-height: 1;
+}
+
+.nav-label {
+    font-size: 10px;
+    font-weight: 500;
+}
+
+/* ─── Page Container ─── */
+.page-container {
+    margin-top: var(--top-bar-height);
+    margin-bottom: var(--bottom-nav-height);
+    min-height: calc(100vh - var(--top-bar-height) - var(--bottom-nav-height));
+    min-height: calc(100dvh - var(--top-bar-height) - var(--bottom-nav-height));
+    padding: var(--space-md) var(--space-md) 100px var(--space-md);
+    max-width: var(--max-content-width);
+    margin-left: auto;
+    margin-right: auto;
+    width: 100%;
+}
+
+/* ─── Page Header ─── */
+.page-header {
+    margin-top: var(--space-sm);
+    margin-bottom: var(--space-lg);
+}
+
+.page-title {
+    font-size: var(--font-3xl);
+    font-weight: 700;
+    margin-bottom: 4px;
+    letter-spacing: -0.03em;
+}
+
+.page-subtitle {
+    font-size: var(--font-sm);
+    color: var(--color-text-secondary);
+}
+
+/* ─── Section ─── */
+.section {
+    margin-bottom: var(--space-xl);
+}
+
+.section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-sm);
+    padding: 0 4px;
+}
+
+.section-title {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.section-action {
+    font-size: var(--font-md);
+    color: var(--color-primary);
+    font-weight: 500;
+    cursor: pointer;
+}
+
+/* ─── Grid Layouts ─── */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-sm);
+    margin-bottom: var(--space-lg);
+}
+
+.two-col-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-sm);
+}
+
+/* ─── List Item (iOS Grouped Style) ─── */
+.list-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: 12px 16px;
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    margin-bottom: 8px;
+    transition: background var(--transition-fast), transform var(--transition-fast);
+    cursor: pointer;
+}
+
+.list-item:hover {
+    background: var(--color-surface-hover);
+}
+
+.list-item:active {
+    transform: scale(0.98);
+}
+
+.list-item-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-full);
+    background: var(--color-surface-elevated);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.list-item-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.list-item-title {
+    font-weight: 600;
+    font-size: var(--font-md);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.list-item-sub {
+    font-size: var(--font-sm);
+    color: var(--color-text-secondary);
+    margin-top: 2px;
+}
+
+.list-item-right {
+    text-align: right;
+    flex-shrink: 0;
+}
+
+.list-item-amount {
+    font-weight: 600;
+    font-size: var(--font-md);
+}
+
+.list-item-date {
+    font-size: var(--font-xs);
+    color: var(--color-text-muted);
+}
+
+/* ─── Date Group ─── */
+.date-group {
+    margin-bottom: var(--space-lg);
+}
+
+.date-group-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: var(--space-xs) 4px;
+    margin-bottom: 4px;
+}
+
+/* ─── Desktop Responsive ─── */
+@media (min-width: 768px) {
+    .page-container {
+        max-width: 700px;
+        padding: var(--space-xl) var(--space-xl) 120px var(--space-xl);
+    }
+
+    .stats-grid {
+        gap: var(--space-md);
+    }
+
+    .bottom-nav {
+        max-width: 500px;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: var(--space-lg);
+        border-radius: var(--radius-full);
+        border: 0.5px solid var(--glass-border);
+        box-shadow: var(--shadow-xl);
+        height: 64px;
+        padding-top: 0;
+        padding-bottom: 0;
+        align-items: center;
+    }
+
+    .nav-item {
+        padding: 0;
+        gap: 2px;
+    }
+
+    .fab {
+        right: calc(50% - 350px + 20px);
+    }
+}
+
+@media (min-width: 1024px) {
+    .page-container {
+        max-width: 800px;
+    }
+}

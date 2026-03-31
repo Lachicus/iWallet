@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#2ecc71">
+    <meta name="description" content="iWallet — Track your expenses, manage your budget, and share financial insights.">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <title>iWallet — Budget Tracker</title>
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/static/manifest.json">
+    <link rel="icon" type="image/svg+xml" href="/static/img/logo.svg">
+    <link rel="apple-touch-icon" href="/static/img/logo-192.png">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="/static/css/variables.css">
+    <link rel="stylesheet" href="/static/css/base.css">
+    <link rel="stylesheet" href="/static/css/components.css">
+    <link rel="stylesheet" href="/static/css/layout.css">
+    <link rel="stylesheet" href="/static/css/pages.css">
+</head>
+<body>
+
+    <!-- ═══ Auth Screen ═══ -->
+    <div id="auth-screen" class="screen active">
+        <div class="auth-container">
+            <div class="auth-logo">
+                <img src="/static/img/logo.svg" alt="iWallet" id="auth-logo-img" onerror="this.style.display='none'">
+                <h1 class="auth-title">iWallet</h1>
+                <p class="auth-subtitle">Your smart budget companion</p>
+            </div>
+
+            <div class="auth-card">
+                <div class="auth-tabs">
+                    <button class="auth-tab active" data-tab="login" id="tab-login">Log In</button>
+                    <button class="auth-tab" data-tab="register" id="tab-register">Sign Up</button>
+                </div>
+
+                <form id="auth-form" class="auth-form" autocomplete="off">
+                    <div class="input-group">
+                        <label for="auth-username">Username</label>
+                        <input type="text" id="auth-username" placeholder="Enter your username" required
+                               minlength="3" maxlength="20" autocomplete="username">
+                    </div>
+                    <div class="input-group">
+                        <label for="auth-passcode">Passcode</label>
+                        <input type="password" id="auth-passcode" placeholder="Enter your passcode" required
+                               minlength="4" maxlength="32" autocomplete="current-password">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block" id="auth-submit">
+                        <span class="btn-text">Log In</span>
+                        <span class="btn-loader" hidden></span>
+                    </button>
+                    <div id="auth-error" class="auth-error" hidden></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ App Shell ═══ -->
+    <div id="app-shell" class="screen" hidden>
+
+        <!-- Top Bar -->
+        <header class="top-bar" id="top-bar">
+            <div class="top-bar-left">
+                <img src="/static/img/logo.svg" alt="iWallet" class="top-bar-logo" onerror="this.style.display='none'">
+                <span class="top-bar-title">iWallet</span>
+            </div>
+            <div class="top-bar-right">
+                <button class="icon-btn" id="btn-user-menu" aria-label="User menu">
+                    <span class="icon"><i class="fas fa-user-circle"></i></span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Page Container -->
+        <main class="page-container" id="page-container">
+            <!-- Pages rendered dynamically here -->
+        </main>
+
+        <!-- Floating Action Button -->
+        <button class="fab" id="fab-add" aria-label="Add transaction">
+            <span>+</span>
+        </button>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav" id="bottom-nav">
+            <a href="#/dashboard" class="nav-item active" data-page="dashboard" id="nav-dashboard">
+                <span class="nav-icon"><i class="fa-solid fa-chart-pie"></i></span>
+                <span class="nav-label">Dashboard</span>
+            </a>
+            <a href="#/transactions" class="nav-item" data-page="transactions" id="nav-transactions">
+                <span class="nav-icon"><i class="fa-solid fa-credit-card"></i></span>
+                <span class="nav-label">Transactions</span>
+            </a>
+            <a href="#/reports" class="nav-item" data-page="reports" id="nav-reports">
+                <span class="nav-icon"><i class="fa-solid fa-chart-line"></i></span>
+                <span class="nav-label">Reports</span>
+            </a>
+            <a href="#/savings" class="nav-item" data-page="savings" id="nav-savings">
+                <span class="nav-icon"><i class="fa-solid fa-piggy-bank"></i></span>
+                <span class="nav-label">Savings</span>
+            </a>
+            <a href="#/settings" class="nav-item" data-page="settings" id="nav-settings">
+                <span class="nav-icon"><i class="fa-solid fa-gear"></i></span>
+                <span class="nav-label">Settings</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- ═══ Modal Overlay ═══ -->
+    <div class="modal-overlay" id="modal-overlay" hidden>
+        <div class="modal" id="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modal-title">Modal</h2>
+                <button class="modal-close" id="modal-close" aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- Dynamic modal content -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ Toast Container ═══ -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- ═══ Scripts ═══ -->
+    <script src="/static/js/utils.js"></script>
+    <script src="/static/js/state.js"></script>
+    <script src="/static/js/cache.js"></script>
+    <script src="/static/js/offlineManager.js"></script>
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/router.js"></script>
+    <script src="/static/js/charts.js"></script>
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/pages/dashboard.js"></script>
+    <script src="/static/js/pages/transactions.js"></script>
+    <script src="/static/js/pages/categories.js"></script>
+    <script src="/static/js/pages/reports.js"></script>
+    <script src="/static/js/pages/savings.js"></script>
+    <script src="/static/js/pages/loans.js"></script>
+    <script src="/static/js/pages/share.js"></script>
+    <script src="/static/js/pages/settings.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
