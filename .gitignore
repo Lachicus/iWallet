@@ -2,7 +2,7 @@
 myvenv/
 venv/
 .venv/
-
+prod.env
 # Firebase credentials
 firebase-credentials.json
 

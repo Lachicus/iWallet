@@ -68,6 +68,19 @@ const SettingsPage = {
                         </div>
                         <span class="badge">PHP</span>
                     </div>
+                    <div class="settings-item">
+                        <div class="settings-item-left">
+                            <span class="settings-item-icon"><i class="fas fa-shield-alt"></i></span>
+                            <div>
+                                <div class="settings-item-label">Privacy Mode</div>
+                                <div class="settings-item-sub">Mask values & show percentage</div>
+                            </div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="toggle-privacy" ${user.privacy_enabled ? 'checked' : ''}>
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
                 </div>
             </div>
 
@@ -138,13 +151,33 @@ const SettingsPage = {
             }
         });
 
+        // Toggle privacy mode
+        document.getElementById('toggle-privacy')?.addEventListener('change', async (e) => {
+            const enabled = e.target.checked;
+            try {
+                await API.updateSettings({ 
+                    privacy_enabled: enabled,
+                    show_percent: enabled // Sync percentage with privacy
+                });
+                const user = State.get('user');
+                if (user) {
+                    user.privacy_enabled = enabled;
+                    user.show_percent = enabled;
+                    State.set('user', user);
+                    localStorage.setItem('iwallet_user', JSON.stringify(user));
+                }
+                App.toast(`Privacy mode ${enabled ? 'enabled' : 'disabled'}`, 'info');
+            } catch (error) {
+                App.toast(error.message, 'error');
+            }
+        });
+
         // Reset data
         document.getElementById('btn-reset-data')?.addEventListener('click', async () => {
             if (!confirm('This will delete ALL your data (transactions, categories, savings, loans). Are you sure?')) return;
             if (!confirm('This action cannot be undone. Type YES to confirm.')) return;
             try {
                 await API.resetData();
-                Cache.clearAll();
                 App.toast('All data has been reset', 'success');
             } catch (error) {
                 App.toast(error.message, 'error');

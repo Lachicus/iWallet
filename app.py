@@ -42,6 +42,7 @@ from lib.routes.loans_routes import loans_bp
 from lib.routes.reports_routes import reports_bp
 from lib.routes.share_routes import share_bp
 from lib.routes.settings_routes import settings_bp
+from lib.routes.sync_routes import sync_bp
 
 app.register_blueprint(auth_bp)
 app.register_blueprint(txn_bp)
@@ -52,6 +53,7 @@ app.register_blueprint(loans_bp)
 app.register_blueprint(reports_bp)
 app.register_blueprint(share_bp)
 app.register_blueprint(settings_bp)
+app.register_blueprint(sync_bp)
 
 
 # ─── SPA Shell Route ─────────────────────────────────────────────────────────

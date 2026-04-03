@@ -71,14 +71,28 @@ const ReportsPage = {
         const month = State.get('currentMonth');
 
         try {
-            const [report, trends] = await Promise.all([
-                API.getMonthlyReport(month),
-                API.getTrends(6),
-            ]);
+            // Ensure current month is loaded
+            await DataStore.ensureMonth(month);
+
+            // Compute report client-side from DataStore (zero network)
+            const report = DataStore.computeReport(month);
+
+            // For trends, ensure we have the last 6 months loaded
+            const now = new Date();
+            const monthPromises = [];
+            for (let i = 0; i < 6; i++) {
+                let y = now.getFullYear();
+                let m = now.getMonth() + 1 - i;
+                while (m <= 0) { m += 12; y--; }
+                const mk = `${y.toString().padStart(4, '0')}-${m.toString().padStart(2, '0')}`;
+                monthPromises.push(DataStore.ensureMonth(mk));
+            }
+            await Promise.all(monthPromises);
+            const trendsData = DataStore.computeTrends(6);
 
             this.renderSummary(report);
             this.renderCategoryBreakdown(report.category_breakdown || []);
-            this.renderTrendsChart(trends.trends || []);
+            this.renderTrendsChart(trendsData);
         } catch (error) {
             App.toast(error.message, 'error');
         }

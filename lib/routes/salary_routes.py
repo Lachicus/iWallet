@@ -6,7 +6,7 @@ Manage monthly salary entries.
 from flask import Blueprint, request, jsonify, g
 from datetime import datetime
 from lib.middleware import require_auth
-from lib.firestore_client import get_user_subcollection, doc_to_dict, timestamp
+from lib.firestore_client import get_user_subcollection, doc_to_dict, timestamp, bump_version
 from lib.validators import validate_amount, validate_month_key
 
 salary_bp = Blueprint('salary', __name__, url_prefix='/api/salary')
@@ -68,5 +68,6 @@ def set_salary():
 
     doc_ref.set(salary_data, merge=True)
 
+    bump_version(g.username, 'salary')
     salary = doc_to_dict(doc_ref.get())
     return jsonify({'message': 'Salary updated', 'salary': salary}), 200

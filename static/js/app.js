@@ -31,8 +31,13 @@ const App = {
                 API.refreshToken().catch(() => {});
             }
 
-            // Preload categories
-            API.getCategories().then(cats => State.set('categories', cats)).catch(() => {});
+            // ─── DataStore: Quick boot from IndexedDB, then sync ───
+            DataStore.quickBoot().then(() => {
+                DataStore.startSync();
+            }).catch(() => {
+                // Fallback: full hydration if quick boot fails
+                DataStore.hydrate().then(() => DataStore.startSync());
+            });
         } else {
             this.showAuth();
         }
@@ -87,12 +92,12 @@ const App = {
             if (e.key === 'Escape') this.closeModal();
         });
 
-        // Online/offline indicator
+        // Online/offline indicator — slim status bar
         State.on('isOnline', (online) => {
             if (!online) {
-                this.toast('You are offline', 'warning');
+                this.showConnectionStatus('offline');
             } else {
-                this.toast('Back online!', 'success');
+                this.showConnectionStatus('online');
                 OfflineManager.sync();
             }
         });
@@ -279,10 +284,15 @@ const App = {
         const container = document.getElementById('toast-container');
         if (!container) return;
 
+        // Sanitize error messages — hide raw server/dev details from users
+        const displayMessage = (type === 'error')
+            ? Utils.sanitizeErrorMessage(message)
+            : message;
+
         const icons = { success: '<i class="fas fa-check-circle"></i>', error: '<i class="fas fa-times-circle"></i>', warning: '<i class="fas fa-exclamation-triangle"></i>', info: '<i class="fas fa-info-circle"></i>' };
         const toast = document.createElement('div');
         toast.className = `toast ${type}`;
-        toast.innerHTML = `<span class="toast-icon">${icons[type] || '<i class="fas fa-info-circle"></i>'}</span><span>${Utils.escapeHtml(message)}</span>`;
+        toast.innerHTML = `<span class="toast-icon">${icons[type] || '<i class="fas fa-info-circle"></i>'}</span><span>${Utils.escapeHtml(displayMessage)}</span>`;
         container.appendChild(toast);
 
         setTimeout(() => {
@@ -293,12 +303,67 @@ const App = {
         }, 3000);
     },
 
+    // ─── Connection Status Bar ───
+
+    _connectionBarTimer: null,
+
+    showConnectionStatus(status) {
+        let bar = document.getElementById('connection-status-bar');
+        if (!bar) return;
+
+        // Clear any pending hide timer
+        if (this._connectionBarTimer) {
+            clearTimeout(this._connectionBarTimer);
+            this._connectionBarTimer = null;
+        }
+
+        // Update state
+        bar.className = 'connection-bar ' + status;
+        bar.querySelector('.connection-bar-label').textContent =
+            status === 'offline' ? 'Connection Offline' : 'Back Online';
+        bar.hidden = false;
+
+        // Force reflow so animation replays
+        bar.classList.remove('visible');
+        void bar.offsetWidth;
+        bar.classList.add('visible');
+
+        if (status === 'online') {
+            // Auto-hide after 3 seconds when back online
+            this._connectionBarTimer = setTimeout(() => {
+                bar.classList.remove('visible');
+                setTimeout(() => { bar.hidden = true; }, 400);
+            }, 3000);
+        }
+        // Offline bar stays visible until connection returns
+    },
+
     // ─── Service Worker ───
 
     async registerServiceWorker() {
         if ('serviceWorker' in navigator) {
+            // Handle controller change (one-time reload)
+            let refreshing = false;
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (refreshing) return;
+                refreshing = true;
+                window.location.reload();
+            });
+
             try {
-                await navigator.serviceWorker.register('/static/sw.js');
+                const registration = await navigator.serviceWorker.register('/static/sw.js');
+                
+                // If there's an update found, let it skipWaiting naturally
+                registration.onupdatefound = () => {
+                    const installingWorker = registration.installing;
+                    if (installingWorker) {
+                        installingWorker.onstatechange = () => {
+                            if (installingWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                console.log('New update installed. Triggering controller change...');
+                            }
+                        };
+                    }
+                };
             } catch (e) {
                 console.warn('SW registration failed:', e);
             }

@@ -80,7 +80,10 @@ const TransactionsPage = {
         const month = State.get('currentMonth');
 
         try {
-            const transactions = await API.getTransactions(month);
+            // Ensure month data is loaded (no-op if cached)
+            await DataStore.ensureMonth(month);
+            const transactions = DataStore.get('transactions', month);
+
             this.allTransactions = transactions;
             State.set('transactions', transactions);
 

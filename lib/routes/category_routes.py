@@ -6,7 +6,7 @@ Full CRUD for expense/income categories.
 from flask import Blueprint, request, jsonify, g
 from datetime import datetime
 from lib.middleware import require_auth
-from lib.firestore_client import get_user_subcollection, doc_to_dict, docs_to_list, timestamp
+from lib.firestore_client import get_user_subcollection, doc_to_dict, docs_to_list, timestamp, bump_version
 from lib.validators import validate_required, sanitize_string
 
 cat_bp = Blueprint('categories', __name__, url_prefix='/api/categories')
@@ -61,6 +61,7 @@ def create_category():
         _, doc_ref = col.add(cat_data)
         cat_data['id'] = doc_ref.id
 
+    bump_version(g.username, 'categories')
     return jsonify({'message': 'Category created', 'category': cat_data}), 201
 
 
@@ -111,6 +112,7 @@ def update_category(cat_id):
         for txn in txns:
             txn.reference.update({'category_name': update_data['name']})
 
+    bump_version(g.username, 'categories')
     updated = doc_to_dict(doc_ref.get())
     return jsonify({'message': 'Category updated', 'category': updated}), 200
 
@@ -142,4 +144,5 @@ def delete_category(cat_id):
             pass
 
     doc_ref.delete()
+    bump_version(g.username, 'categories')
     return jsonify({'message': 'Category deleted'}), 200

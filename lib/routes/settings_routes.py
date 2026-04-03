@@ -5,7 +5,7 @@ User preferences and data management.
 
 from flask import Blueprint, request, jsonify, g
 from lib.middleware import require_auth
-from lib.firestore_client import get_user_ref, timestamp
+from lib.firestore_client import get_user_ref, timestamp, bump_version
 
 settings_bp = Blueprint('settings', __name__, url_prefix='/api/settings')
 
@@ -70,6 +70,7 @@ def update_settings():
 
     update_data['updated_at'] = timestamp()
     user_ref.update(update_data)
+    bump_version(g.username, 'settings')
 
     return jsonify({'message': 'Settings updated', 'settings': update_data}), 200
 

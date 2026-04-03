@@ -7,7 +7,9 @@ const LoansPage = {
 
     async loadData() {
         try {
-            const loans = await API.getLoans();
+            const loans = DataStore._isHydrated
+                ? DataStore.get('loans')
+                : await API.getLoans();
             State.set('loans', loans);
             this.renderLoans(loans);
         } catch (error) {

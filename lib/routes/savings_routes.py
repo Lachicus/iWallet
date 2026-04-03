@@ -6,7 +6,7 @@ Track savings goals with progress indicators.
 from flask import Blueprint, request, jsonify, g
 from datetime import datetime
 from lib.middleware import require_auth
-from lib.firestore_client import get_user_subcollection, doc_to_dict, docs_to_list, timestamp
+from lib.firestore_client import get_user_subcollection, doc_to_dict, docs_to_list, timestamp, bump_version
 from lib.validators import validate_required, validate_amount, validate_status, sanitize_string
 
 savings_bp = Blueprint('savings', __name__, url_prefix='/api/savings')
@@ -58,6 +58,7 @@ def create_savings():
         _, doc_ref = col.add(savings_data)
         savings_data['id'] = doc_ref.id
 
+    bump_version(g.username, 'savings')
     return jsonify({'message': 'Savings goal created', 'savings': savings_data}), 201
 
 
@@ -113,6 +114,7 @@ def update_savings(savings_id):
     update_data['updated_at'] = timestamp()
     doc_ref.update(update_data)
 
+    bump_version(g.username, 'savings')
     updated = doc_to_dict(doc_ref.get())
     return jsonify({'message': 'Savings goal updated', 'savings': updated}), 200
 
@@ -144,4 +146,5 @@ def delete_savings(savings_id):
             pass
 
     doc_ref.delete()
+    bump_version(g.username, 'savings')
     return jsonify({'message': 'Savings goal deleted'}), 200

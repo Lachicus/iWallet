@@ -1,0 +1,87 @@
+/Users/sebastianrafaellachica/codingprojects/iWallet/myvenv/lib/python3.10/site-packages/google/api_core/_python_version_support.py:263: FutureWarning: You are using a Python version (3.10.4) which Google will stop supporting in new releases of google.api_core once it reaches its end of life (2026-10-04). Please upgrade to the latest Python version, or at least Python 3.11, to continue receiving updates for google.api_core past that date.
+  warnings.warn(message, FutureWarning)
+ * Serving Flask app 'app'
+ * Debug mode: off
+[31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5000
+ * Running on http://192.168.1.104:5000
+[33mPress CTRL+C to quit[0m
+192.168.1.104 - - [03/Apr/2026 21:08:58] "GET /api/sync/check HTTP/1.1" 200 -
+192.168.1.104 - - [03/Apr/2026 21:09:22] "GET /api/sync/check HTTP/1.1" 200 -
+192.168.1.104 - - [03/Apr/2026 21:09:22] "[36mGET / HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:09:23] "[36mGET /static/css/variables.css HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:09:23] "[36mGET /static/css/base.css HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:09:23] "[36mGET /static/css/components.css HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:09:23] "[36mGET /static/css/pages.css HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:09:23] "[36mGET /static/css/layout.css HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:09:23] "[36mGET /static/img/logo.svg HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:09:23] "[36mGET /static/js/utils.js HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:09:23] "[36mGET /static/js/state.js HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:09:23] "[36mGET /static/js/offlineManager.js HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:09:23] "[36mGET /static/js/dataStore.js HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:09:23] "[36mGET /static/js/api.js HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:09:23] "[36mGET /static/js/router.js HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:09:23] "[36mGET /static/js/charts.js HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:09:23] "[36mGET /static/js/auth.js HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:09:23] "[36mGET /static/js/pages/dashboard.js HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:09:23] "[36mGET /static/js/pages/transactions.js HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:09:23] "[36mGET /static/js/pages/categories.js HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:09:23] "[36mGET /static/js/pages/reports.js HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:09:23] "[36mGET /static/js/pages/savings.js HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:09:23] "[36mGET /static/js/pages/share.js HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:09:23] "[36mGET /static/js/pages/loans.js HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:09:23] "[36mGET /static/js/pages/settings.js HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:09:23] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:09:23] "[36mGET /static/manifest.json HTTP/1.1[0m" 304 -
+/Users/sebastianrafaellachica/codingprojects/iWallet/myvenv/lib/python3.10/site-packages/google/cloud/firestore_v1/base_collection.py:317: UserWarning: Detected filter using positional arguments. Prefer using the 'filter' keyword argument instead.
+  return query.where(field_path, op_string, value)
+192.168.1.104 - - [03/Apr/2026 21:09:24] "[36mGET /static/img/logo.svg HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:09:24] "GET /api/sync/check HTTP/1.1" 200 -
+192.168.1.104 - - [03/Apr/2026 21:09:24] "GET /api/sync/fetch?domain=transactions&month=2026-04 HTTP/1.1" 200 -
+192.168.1.104 - - [03/Apr/2026 21:09:24] "GET /api/sync/fetch?domain=salary&month=2026-04 HTTP/1.1" 200 -
+192.168.1.104 - - [03/Apr/2026 21:09:28] "GET /api/sync/fetch?domain=transactions&month=2026-03 HTTP/1.1" 200 -
+192.168.1.104 - - [03/Apr/2026 21:09:28] "GET /api/sync/fetch?domain=transactions&month=2026-02 HTTP/1.1" 200 -
+192.168.1.104 - - [03/Apr/2026 21:09:28] "GET /api/sync/fetch?domain=transactions&month=2026-01 HTTP/1.1" 200 -
+192.168.1.104 - - [03/Apr/2026 21:09:28] "GET /api/sync/fetch?domain=transactions&month=2025-12 HTTP/1.1" 200 -
+192.168.1.104 - - [03/Apr/2026 21:09:28] "GET /api/sync/fetch?domain=transactions&month=2025-11 HTTP/1.1" 200 -
+192.168.1.104 - - [03/Apr/2026 21:09:28] "GET /api/sync/fetch?domain=salary&month=2026-03 HTTP/1.1" 200 -
+192.168.1.104 - - [03/Apr/2026 21:09:28] "GET /api/sync/fetch?domain=salary&month=2026-02 HTTP/1.1" 200 -
+192.168.1.104 - - [03/Apr/2026 21:09:28] "GET /api/sync/fetch?domain=salary&month=2026-01 HTTP/1.1" 200 -
+192.168.1.104 - - [03/Apr/2026 21:09:28] "GET /api/sync/fetch?domain=salary&month=2025-11 HTTP/1.1" 200 -
+192.168.1.104 - - [03/Apr/2026 21:09:28] "GET /api/sync/fetch?domain=salary&month=2025-12 HTTP/1.1" 200 -
+192.168.1.104 - - [03/Apr/2026 21:09:42] "PUT /api/settings HTTP/1.1" 200 -
+192.168.1.104 - - [03/Apr/2026 21:09:43] "PUT /api/settings HTTP/1.1" 200 -
+192.168.1.104 - - [03/Apr/2026 21:10:17] "[36mGET / HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:10:18] "[36mGET /static/css/variables.css HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:10:18] "[36mGET /static/css/base.css HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:10:18] "[36mGET /static/css/components.css HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:10:18] "[36mGET /static/css/pages.css HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:10:18] "[36mGET /static/css/layout.css HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:10:18] "[36mGET /static/img/logo.svg HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:10:18] "[36mGET /static/js/state.js HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:10:18] "[36mGET /static/js/utils.js HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:10:18] "[36mGET /static/js/dataStore.js HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:10:18] "[36mGET /static/js/api.js HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:10:18] "[36mGET /static/js/offlineManager.js HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:10:18] "[36mGET /static/js/router.js HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:10:18] "[36mGET /static/js/charts.js HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:10:18] "[36mGET /static/js/auth.js HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:10:18] "[36mGET /static/js/pages/transactions.js HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:10:18] "[36mGET /static/js/pages/dashboard.js HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:10:18] "[36mGET /static/js/pages/categories.js HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:10:18] "[36mGET /static/js/pages/reports.js HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:10:18] "[36mGET /static/js/pages/savings.js HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:10:18] "[36mGET /static/js/pages/loans.js HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:10:18] "[36mGET /static/js/pages/share.js HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:10:18] "[36mGET /static/js/pages/settings.js HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:10:18] "[36mGET /static/js/app.js HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:10:18] "[36mGET /static/manifest.json HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:10:19] "GET /api/sync/fetch?domain=transactions&month=2026-04 HTTP/1.1" 200 -
+192.168.1.104 - - [03/Apr/2026 21:10:19] "[36mGET /static/img/logo.svg HTTP/1.1[0m" 304 -
+192.168.1.104 - - [03/Apr/2026 21:10:19] "GET /api/sync/check HTTP/1.1" 200 -
+192.168.1.104 - - [03/Apr/2026 21:10:19] "GET /api/sync/fetch?domain=salary&month=2026-04 HTTP/1.1" 200 -
+192.168.1.104 - - [03/Apr/2026 21:10:19] "GET /api/sync/fetch?domain=settings HTTP/1.1" 200 -
+192.168.1.104 - - [03/Apr/2026 21:10:19] "GET /api/sync/check HTTP/1.1" 200 -
+192.168.1.104 - - [03/Apr/2026 21:10:21] "GET /api/sync/fetch?domain=transactions&month=2026-05 HTTP/1.1" 200 -
+192.168.1.104 - - [03/Apr/2026 21:10:22] "GET /api/sync/fetch?domain=salary&month=2026-05 HTTP/1.1" 200 -

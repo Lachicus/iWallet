@@ -21,6 +21,14 @@ const Utils = {
     },
 
     /**
+     * Format a value, respecting privacy settings.
+     */
+    formatValue(amount, isPrivate = false, showSign = false) {
+        if (isPrivate) return '₱ ••••';
+        return this.formatCurrency(amount, showSign);
+    },
+
+    /**
      * Format a date string or Date object.
      */
     formatDate(date, format = 'short') {
@@ -136,5 +144,54 @@ const Utils = {
         const div = document.createElement('div');
         div.textContent = str;
         return div.innerHTML;
+    },
+
+    /**
+     * Convert technical/server error messages to user-friendly ones.
+     * Hides internal details that end users don't need to see.
+     */
+    sanitizeErrorMessage(msg) {
+        if (!msg) return 'Something went wrong. Please try again.';
+
+        const m = msg.toLowerCase();
+
+        // Network / connectivity
+        if (m.includes('offline') || m.includes('failed to fetch') || m.includes('network'))
+            return 'No internet connection. Your changes will sync when you\'re back online.';
+
+        // Auth errors
+        if (m.includes('authentication') || m.includes('token') || m.includes('unauthorized') || m.includes('401'))
+            return 'Session expired. Please log in again.';
+
+        // Conflict / duplicate
+        if (m.includes('already exists') || m.includes('duplicate') || m.includes('conflict') || m.includes('409'))
+            return 'This already exists. Please use a different name.';
+
+        // Not found
+        if (m.includes('not found') || m.includes('404'))
+            return 'The requested item could not be found.';
+
+        // Validation / bad request
+        if (m.includes('invalid') || m.includes('required') || m.includes('400') || m.includes('bad request'))
+            return 'Please check your inputs and try again.';
+
+        // Server errors
+        if (m.includes('500') || m.includes('server error') || m.includes('internal'))
+            return 'Server error. Please try again in a moment.';
+
+        // Rate limit
+        if (m.includes('too many') || m.includes('rate limit') || m.includes('429'))
+            return 'Too many requests. Please slow down and try again.';
+
+        // Permission
+        if (m.includes('forbidden') || m.includes('permission') || m.includes('403'))
+            return 'You don\'t have permission to do that.';
+
+        // Fallback — return as-is only if it looks like a safe, user-facing message
+        // (short, no stack trace, no code references)
+        if (msg.length < 120 && !msg.includes('at ') && !msg.includes('undefined') && !msg.includes('null'))
+            return msg;
+
+        return 'Something went wrong. Please try again.';
     },
 };

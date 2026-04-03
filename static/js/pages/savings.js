@@ -56,7 +56,9 @@ const SavingsPage = {
 
     async loadSavings() {
         try {
-            const savings = await API.getSavings();
+            const savings = DataStore._isHydrated
+                ? DataStore.get('savings')
+                : await API.getSavings();
             State.set('savings', savings);
             this.renderSavings(savings);
         } catch (error) {

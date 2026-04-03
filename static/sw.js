@@ -3,7 +3,7 @@
  * Provides offline-first caching for static assets and API responses.
  */
 
-const CACHE_NAME = 'iwallet-v1';
+const CACHE_NAME = 'iwallet-v2';
 const STATIC_ASSETS = [
     '/',
     '/static/css/variables.css',
@@ -13,7 +13,8 @@ const STATIC_ASSETS = [
     '/static/css/pages.css',
     '/static/js/utils.js',
     '/static/js/state.js',
-    '/static/js/cache.js',
+    '/static/js/offlineManager.js',
+    '/static/js/dataStore.js',
     '/static/js/api.js',
     '/static/js/router.js',
     '/static/js/charts.js',

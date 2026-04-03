@@ -6,7 +6,7 @@ Track borrowed and lent money.
 from flask import Blueprint, request, jsonify, g
 from datetime import datetime
 from lib.middleware import require_auth
-from lib.firestore_client import get_user_subcollection, doc_to_dict, docs_to_list, timestamp
+from lib.firestore_client import get_user_subcollection, doc_to_dict, docs_to_list, timestamp, bump_version
 from lib.validators import (
     validate_required, validate_amount, validate_loan_category,
     validate_status, sanitize_string
@@ -68,6 +68,7 @@ def create_loan():
         _, doc_ref = col.add(loan_data)
         loan_data['id'] = doc_ref.id
 
+    bump_version(g.username, 'loans')
     return jsonify({'message': 'Loan created', 'loan': loan_data}), 201
 
 
@@ -132,6 +133,7 @@ def update_loan(loan_id):
     update_data['updated_at'] = timestamp()
     doc_ref.update(update_data)
 
+    bump_version(g.username, 'loans')
     updated = doc_to_dict(doc_ref.get())
     return jsonify({'message': 'Loan updated', 'loan': updated}), 200
 
@@ -163,4 +165,5 @@ def delete_loan(loan_id):
             pass
 
     doc_ref.delete()
+    bump_version(g.username, 'loans')
     return jsonify({'message': 'Loan deleted'}), 200

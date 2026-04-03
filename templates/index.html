@@ -11,9 +11,9 @@
     <title>iWallet — Budget Tracker</title>
 
     <!-- PWA Manifest -->
-    <link rel="manifest" href="/static/manifest.json">
-    <link rel="icon" type="image/svg+xml" href="/static/img/logo.svg">
-    <link rel="apple-touch-icon" href="/static/img/logo-192.png">
+    <link rel="manifest" href="/static/manifest.json?v=2.2">
+    <link rel="icon" type="image/svg+xml" href="/static/img/logo.svg?v=2.2">
+    <link rel="apple-touch-icon" href="/static/img/logo-192.png?v=2.2">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,11 +22,11 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <!-- Styles -->
-    <link rel="stylesheet" href="/static/css/variables.css">
-    <link rel="stylesheet" href="/static/css/base.css">
-    <link rel="stylesheet" href="/static/css/components.css">
-    <link rel="stylesheet" href="/static/css/layout.css">
-    <link rel="stylesheet" href="/static/css/pages.css">
+    <link rel="stylesheet" href="/static/css/variables.css?v=2.2">
+    <link rel="stylesheet" href="/static/css/base.css?v=2.2">
+    <link rel="stylesheet" href="/static/css/components.css?v=2.2">
+    <link rel="stylesheet" href="/static/css/layout.css?v=2.2">
+    <link rel="stylesheet" href="/static/css/pages.css?v=2.2">
 </head>
 <body>
 
@@ -82,6 +82,12 @@
             </div>
         </header>
 
+        <!-- Connection Status Bar -->
+        <div class="connection-bar" id="connection-status-bar" hidden>
+            <span class="connection-bar-dot"></span>
+            <span class="connection-bar-label">Connection Offline</span>
+        </div>
+
         <!-- Page Container -->
         <main class="page-container" id="page-container">
             <!-- Pages rendered dynamically here -->
@@ -134,22 +140,22 @@
     <div class="toast-container" id="toast-container"></div>
 
     <!-- ═══ Scripts ═══ -->
-    <script src="/static/js/utils.js"></script>
-    <script src="/static/js/state.js"></script>
-    <script src="/static/js/cache.js"></script>
-    <script src="/static/js/offlineManager.js"></script>
-    <script src="/static/js/api.js"></script>
-    <script src="/static/js/router.js"></script>
-    <script src="/static/js/charts.js"></script>
-    <script src="/static/js/auth.js"></script>
-    <script src="/static/js/pages/dashboard.js"></script>
-    <script src="/static/js/pages/transactions.js"></script>
-    <script src="/static/js/pages/categories.js"></script>
-    <script src="/static/js/pages/reports.js"></script>
-    <script src="/static/js/pages/savings.js"></script>
-    <script src="/static/js/pages/loans.js"></script>
-    <script src="/static/js/pages/share.js"></script>
-    <script src="/static/js/pages/settings.js"></script>
-    <script src="/static/js/app.js"></script>
+    <script src="/static/js/utils.js?v=2.2"></script>
+    <script src="/static/js/state.js?v=2.2"></script>
+    <script src="/static/js/offlineManager.js?v=2.2"></script>
+    <script src="/static/js/dataStore.js?v=2.2"></script>
+    <script src="/static/js/api.js?v=2.2"></script>
+    <script src="/static/js/router.js?v=2.2"></script>
+    <script src="/static/js/charts.js?v=2.2"></script>
+    <script src="/static/js/auth.js?v=2.2"></script>
+    <script src="/static/js/pages/dashboard.js?v=2.2"></script>
+    <script src="/static/js/pages/transactions.js?v=2.2"></script>
+    <script src="/static/js/pages/categories.js?v=2.2"></script>
+    <script src="/static/js/pages/reports.js?v=2.2"></script>
+    <script src="/static/js/pages/savings.js?v=2.2"></script>
+    <script src="/static/js/pages/loans.js?v=2.2"></script>
+    <script src="/static/js/pages/share.js?v=2.2"></script>
+    <script src="/static/js/pages/settings.js?v=2.2"></script>
+    <script src="/static/js/app.js?v=2.2"></script>
 </body>
 </html>

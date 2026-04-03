@@ -1,6 +1,7 @@
 /**
  * iWallet — API Client
- * Fetch wrapper with JWT authentication and caching.
+ * Fetch wrapper with JWT authentication.
+ * Reads delegate to DataStore; mutations update DataStore after success.
  */
 
 const API = {
@@ -81,6 +82,12 @@ const API = {
             if (!body.client_id) body.client_id = Utils.uid();
             if (!body.action_timestamp) body.action_timestamp = Date.now();
             config.body = JSON.stringify(body);
+
+            // Track mutation in flight to prevent sync overwrite
+            if (typeof DataStore !== 'undefined') {
+                DataStore._pendingMutations.add(body.client_id);
+                if (body.id) DataStore._pendingMutations.add(body.id);
+            }
         }
 
         // Offline interception for mutations
@@ -90,6 +97,11 @@ const API = {
             const fakeId = body.client_id;
             const optimisticObj = { ...body, id: fakeId, _isOffline: true };
             
+            // Remove from pending set if going to offline queue (it stands on its own now)
+            if (typeof DataStore !== 'undefined') {
+                DataStore._pendingMutations.delete(body.client_id);
+            }
+
             return {
                 message: 'Saved offline. Waiting to sync.',
                 transaction: optimisticObj,
@@ -102,6 +114,12 @@ const API = {
 
         try {
             const response = await fetch(url, config);
+
+            // Cleanup pending mutation tracking
+            if (body?.client_id && typeof DataStore !== 'undefined') {
+                DataStore._pendingMutations.delete(body.client_id);
+                if (body.id) DataStore._pendingMutations.delete(body.id);
+            }
 
             // Handle token expiry
             if (response.status === 401) {
@@ -162,159 +180,188 @@ const API = {
 
     logout() {
         this.clearToken();
-        Cache.clearAll();
+        DataStore.reset();
         State.reset();
     },
 
-    // ─── Transactions (with cache) ───
+    // ─── Transactions ───
+    // Reads delegate to DataStore. Mutations hit the server, then update DataStore.
 
     async getTransactions(month) {
-        const cacheKey = `txn_${month}`;
-        const cached = Cache.get(cacheKey);
-        if (cached) {
-            // Return cached, then fetch fresh in background
-            this.get(`/transactions?month=${month}`).then(data => {
-                Cache.set(cacheKey, data.transactions, 10);
-                State.set('transactions', data.transactions);
-            }).catch(() => {});
-            return cached;
+        // Serve from DataStore (zero network)
+        if (DataStore._isHydrated && DataStore.hasMonth(month)) {
+            return DataStore.get('transactions', month);
         }
-
-        const data = await this.get(`/transactions?month=${month}`);
-        Cache.set(cacheKey, data.transactions, 10);
-        return data.transactions;
+        // Month not yet loaded — fetch it
+        return await DataStore.ensureMonth(month);
     },
 
     async createTransaction(txn) {
         const data = await this.post('/transactions', txn);
-        if (data.transaction && data.transaction._isOffline) {
-            const dateStr = txn.date || Utils.todayString();
-            const month = dateStr.substring(0, 7);
-            const cachedData = Cache.get(`txn_${month}`);
-            if (cachedData) {
-                cachedData.unshift(data.transaction);
-                Cache.set(`txn_${month}`, cachedData, 10);
-                State.set('transactions', cachedData);
+        // Update local store immediately
+        if (data.transaction) {
+            DataStore.applyMutation('transactions', 'create', data);
+            // If savings type, also update savings in store
+            if (txn.type === 'savings' && txn.category_id) {
+                const savings = DataStore.get('savings');
+                const goal = savings.find(s => s.id === txn.category_id);
+                if (goal) {
+                    goal.current_amount = (goal.current_amount || 0) + (txn.amount || 0);
+                    DataStore.applyMutation('savings', 'update', { savings: goal });
+                }
             }
-        } else {
-            Cache.invalidate('txn_');
         }
         return data;
     },
 
     async updateTransaction(id, txn) {
         const data = await this.put(`/transactions/${id}`, txn);
-        Cache.invalidate('txn_');
+        if (data.transaction) {
+            DataStore.applyMutation('transactions', 'update', data);
+        }
         return data;
     },
 
     async deleteTransaction(id) {
+        // Get the txn before deleting for local state update
+        const month = State.get('currentMonth');
+        const existing = DataStore.get('transactions', month).find(t => t.id === id);
         const data = await this.del(`/transactions/${id}`);
-        Cache.invalidate('txn_');
+        DataStore.applyMutation('transactions', 'delete', { id, transaction: existing || { id } });
         return data;
     },
 
-    // ─── Categories (with cache) ───
+    // ─── Categories ───
 
     async getCategories() {
-        const cacheKey = 'categories';
-        const cached = Cache.get(cacheKey);
-        if (cached) {
-            this.get('/categories').then(data => {
-                Cache.set(cacheKey, data.categories, 30);
-                State.set('categories', data.categories);
-            }).catch(() => {});
-            return cached;
+        // Always serve from DataStore
+        if (DataStore._isHydrated) {
+            return DataStore.get('categories');
         }
-
+        // Fallback for pre-hydration
         const data = await this.get('/categories');
-        Cache.set(cacheKey, data.categories, 30);
         return data.categories;
     },
 
     async createCategory(cat) {
         const data = await this.post('/categories', cat);
-        if (data.category && data.category._isOffline) {
-            const cachedData = Cache.get('categories');
-            if (cachedData) {
-                cachedData.push(data.category);
-                Cache.set('categories', cachedData, 30);
-                State.set('categories', cachedData);
-            }
-        } else {
-            Cache.remove('categories');
+        if (data.category) {
+            DataStore.applyMutation('categories', 'create', data);
         }
         return data;
     },
 
     async updateCategory(id, cat) {
         const data = await this.put(`/categories/${id}`, cat);
-        Cache.remove('categories');
+        if (data.category) {
+            DataStore.applyMutation('categories', 'update', data);
+        }
         return data;
     },
 
     async deleteCategory(id) {
         const data = await this.del(`/categories/${id}`);
-        Cache.remove('categories');
+        DataStore.applyMutation('categories', 'delete', { id, category: { id } });
         return data;
     },
 
     // ─── Salary ───
 
     async getSalary(month) {
+        // Serve from DataStore
+        if (DataStore._isHydrated && DataStore.hasMonth(month)) {
+            return DataStore.get('salary', month);
+        }
         const data = await this.get(`/salary?month=${month}`);
         return data.salary;
     },
 
     async setSalary(amount, month) {
-        return await this.post('/salary', { amount, month });
+        const data = await this.post('/salary', { amount, month });
+        DataStore.applyMutation('salary', 'update', { amount, month });
+        return data;
     },
 
     // ─── Savings ───
 
     async getSavings() {
+        if (DataStore._isHydrated) {
+            return DataStore.get('savings');
+        }
         const data = await this.get('/savings');
         return data.savings;
     },
 
     async createSavings(savings) {
-        return await this.post('/savings', savings);
+        const data = await this.post('/savings', savings);
+        if (data.savings) {
+            DataStore.applyMutation('savings', 'create', data);
+        }
+        return data;
     },
 
     async updateSavings(id, savings) {
-        return await this.put(`/savings/${id}`, savings);
+        const data = await this.put(`/savings/${id}`, savings);
+        if (data.savings) {
+            DataStore.applyMutation('savings', 'update', data);
+        }
+        return data;
     },
 
     async deleteSavings(id) {
-        return await this.del(`/savings/${id}`);
+        const data = await this.del(`/savings/${id}`);
+        DataStore.applyMutation('savings', 'delete', { id, savings: { id } });
+        return data;
     },
 
     // ─── Loans ───
 
     async getLoans() {
+        if (DataStore._isHydrated) {
+            return DataStore.get('loans');
+        }
         const data = await this.get('/loans');
         return data.loans;
     },
 
     async createLoan(loan) {
-        return await this.post('/loans', loan);
+        const data = await this.post('/loans', loan);
+        if (data.loan) {
+            DataStore.applyMutation('loans', 'create', data);
+        }
+        return data;
     },
 
     async updateLoan(id, loan) {
-        return await this.put(`/loans/${id}`, loan);
+        const data = await this.put(`/loans/${id}`, loan);
+        if (data.loan) {
+            DataStore.applyMutation('loans', 'update', data);
+        }
+        return data;
     },
 
     async deleteLoan(id) {
-        return await this.del(`/loans/${id}`);
+        const data = await this.del(`/loans/${id}`);
+        DataStore.applyMutation('loans', 'delete', { id, loan: { id } });
+        return data;
     },
 
     // ─── Reports ───
 
     async getMonthlyReport(month) {
+        // Compute client-side from DataStore if hydrated
+        if (DataStore._isHydrated && DataStore.hasMonth(month)) {
+            return DataStore.computeReport(month);
+        }
+        // Fallback to server
         return await this.get(`/reports/monthly?month=${month}`);
     },
 
     async getTrends(months = 6) {
+        // Compute client-side if we have enough months
+        if (DataStore._isHydrated) {
+            return { trends: DataStore.computeTrends(months) };
+        }
         return await this.get(`/reports/trends?months=${months}`);
     },
 
@@ -327,14 +374,22 @@ const API = {
     // ─── Settings ───
 
     async getSettings() {
+        if (DataStore._isHydrated) {
+            return { settings: DataStore.get('settings') };
+        }
         return await this.get('/settings');
     },
 
     async updateSettings(settings) {
-        return await this.put('/settings', settings);
+        const data = await this.put('/settings', settings);
+        DataStore.applyMutation('settings', 'update', settings);
+        return data;
     },
 
     async resetData() {
-        return await this.post('/settings/reset', { confirm: true });
+        const data = await this.post('/settings/reset', { confirm: true });
+        // Full re-hydrate after reset
+        await DataStore.hydrate();
+        return data;
     },
 };

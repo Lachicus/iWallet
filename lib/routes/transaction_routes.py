@@ -5,7 +5,7 @@ Full CRUD for daily transactions.
 
 from flask import Blueprint, request, jsonify, g
 from lib.middleware import require_auth
-from lib.firestore_client import get_user_subcollection, doc_to_dict, docs_to_list, timestamp
+from lib.firestore_client import get_user_subcollection, doc_to_dict, docs_to_list, timestamp, bump_version
 from lib.validators import (
     validate_required, validate_amount, validate_month_key,
     validate_transaction_type, sanitize_string
@@ -97,7 +97,9 @@ def create_transaction():
         if savings_doc.exists:
             current = savings_doc.to_dict().get('current_amount', 0)
             savings_doc.reference.update({'current_amount': current + txn_data['amount'], 'updated_at': timestamp()})
+            bump_version(g.username, 'savings')
 
+    bump_version(g.username, 'transactions')
     return jsonify({'message': 'Transaction created', 'transaction': txn_data}), 201
 
 
@@ -175,6 +177,7 @@ def update_transaction(txn_id):
             current = savings_doc.to_dict().get('current_amount', 0)
             savings_doc.reference.update({'current_amount': max(0, current + diff), 'updated_at': timestamp()})
 
+    bump_version(g.username, 'transactions')
     updated_doc = doc_to_dict(doc_ref.get())
     return jsonify({'message': 'Transaction updated', 'transaction': updated_doc}), 200
 
@@ -214,5 +217,7 @@ def delete_transaction(txn_id):
         if savings_doc.exists:
             current = savings_doc.to_dict().get('current_amount', 0)
             savings_doc.reference.update({'current_amount': max(0, current - txn_data.get('amount', 0)), 'updated_at': timestamp()})
+            bump_version(g.username, 'savings')
 
+    bump_version(g.username, 'transactions')
     return jsonify({'message': 'Transaction deleted'}), 200

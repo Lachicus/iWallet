@@ -7,6 +7,7 @@ const DashboardPage = {
     privacyEnabled: false,
     currentBalance: 0,
     currentIncome: 0,
+    peekStates: { balance: false, income: false, expenses: false, salary: false },
     cachedReport: null,
 
     render() {
@@ -21,31 +22,34 @@ const DashboardPage = {
             </div>
 
             <!-- Balance Card -->
-            <div class="dashboard-balance" id="balance-card" style="cursor: pointer;" title="Tap to toggle format">
-                <div class="balance-label">Remaining Balance</div>
+            <div class="dashboard-balance" id="balance-card" style="cursor: pointer;" title="Tap to peek">
+                <div class="balance-label">Remaining Balance <i class="fas fa-eye peek-icon" id="peek-icon-balance" style="display:none; margin-left:8px; font-size:12px; opacity:0.6"></i></div>
                 <div class="balance-amount" id="balance-amount">
                     <div class="skeleton skeleton-title" style="margin:8px auto;width:180px;height:36px"></div>
                 </div>
                 <div class="balance-sub" id="balance-sub"></div>
             </div>
-
+ 
             <!-- Stats Grid -->
             <div class="stats-grid" id="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-label">Income</div>
+                <div class="stat-card" id="card-income" style="cursor: pointer;">
+                    <div class="stat-label">Income <i class="fas fa-eye peek-icon" id="peek-icon-income" style="display:none; margin-left:4px; font-size:10px; opacity:0.6"></i></div>
                     <div class="stat-value text-income" id="stat-income">—</div>
                 </div>
-                <div class="stat-card">
-                    <div class="stat-label">Expenses</div>
+                <div class="stat-card" id="card-expenses" style="cursor: pointer;">
+                    <div class="stat-label">Expenses <i class="fas fa-eye peek-icon" id="peek-icon-expenses" style="display:none; margin-left:4px; font-size:10px; opacity:0.6"></i></div>
                     <div class="stat-value text-expense" id="stat-expenses">—</div>
                 </div>
                 <div class="stat-card" style="grid-column: span 2;">
                     <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <div>
-                            <div class="stat-label" style="display:flex;align-items:center;gap:8px">Salary <button id="btn-toggle-privacy" class="btn btn-ghost btn-sm" style="padding:0;height:auto"><i class="fas fa-eye"></i></button></div>
+                        <div id="card-salary" style="cursor: pointer; flex: 1;">
+                            <div class="stat-label" style="display:flex;align-items:center;gap:8px">Salary <i class="fas fa-eye peek-icon" id="peek-icon-salary" style="display:none; font-size:10px; opacity:0.6"></i></div>
                             <div class="stat-value" id="stat-salary">—</div>
                         </div>
-                        <button class="btn btn-ghost btn-sm" id="btn-set-salary" style="padding:6px 12px;font-size:12px;background:var(--color-primary-ghost);border-radius:var(--radius-full)">Set</button>
+                        <div style="display:flex; align-items:center; gap:12px">
+                            <button id="btn-toggle-privacy" class="btn btn-ghost btn-sm" style="padding:0;height:auto" title="Global Privacy Mode"><i class="fas fa-shield-alt"></i></button>
+                            <button class="btn btn-ghost btn-sm" id="btn-set-salary" style="padding:6px 12px;font-size:12px;background:var(--color-primary-ghost);border-radius:var(--radius-full)">Set</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -104,43 +108,65 @@ const DashboardPage = {
             this.showSalaryModal();
         });
 
-        // Toggle privacy
-        document.getElementById('btn-toggle-privacy')?.addEventListener('click', async () => {
+        // Toggle global privacy
+        document.getElementById('btn-toggle-privacy')?.addEventListener('click', async (e) => {
+            e.stopPropagation();
             this.privacyEnabled = !this.privacyEnabled;
+            this.showBalancePercent = this.privacyEnabled; // Sync percent with privacy
+            
+            // Reset all peeks when global state changes for safety
+            this.peekStates = { balance: false, income: false, expenses: false, salary: false };
+
+            // Update global toggle icon
+            const icon = document.querySelector('#btn-toggle-privacy i');
+            if (icon) icon.className = this.privacyEnabled ? 'fas fa-shield-alt' : 'fas fa-user-shield';
+
             // Trigger UI update using cached report
             if (this.cachedReport) {
                 this.updateStatsUI(this.cachedReport);
             }
             this.renderBalance();
+            this.renderRecentTransactions(this.allTransactions || []);
 
-            // Persist
+            // Persist both settings
             try {
-                await API.updateSettings({ privacy_enabled: this.privacyEnabled });
+                await API.updateSettings({ 
+                    privacy_enabled: this.privacyEnabled,
+                    show_percent: this.showBalancePercent 
+                });
                 const user = State.get('user');
                 if (user) {
                     user.privacy_enabled = this.privacyEnabled;
+                    user.show_percent = this.showBalancePercent;
                     State.set('user', user);
                     localStorage.setItem('iwallet_user', JSON.stringify(user));
                 }
             } catch (e) {}
         });
 
-        // Toggle balance format
-        document.getElementById('balance-card')?.addEventListener('click', async () => {
-            if (this.privacyEnabled) return;
-            this.showBalancePercent = !this.showBalancePercent;
-            this.renderBalance();
-
-            // Persist
-            try {
-                await API.updateSettings({ show_percent: this.showBalancePercent });
-                const user = State.get('user');
-                if (user) {
-                    user.show_percent = this.showBalancePercent;
-                    State.set('user', user);
-                    localStorage.setItem('iwallet_user', JSON.stringify(user));
+        // Peek listeners
+        ['balance', 'income', 'expenses', 'salary'].forEach(field => {
+            const elId = field === 'balance' ? 'balance-card' : `card-${field}`;
+            document.getElementById(elId)?.addEventListener('click', () => {
+                if (!this.privacyEnabled) {
+                    // If privacy is off, only balance card can still toggle percentage
+                    if (field === 'balance') {
+                        this.showBalancePercent = !this.showBalancePercent;
+                        this.renderBalance();
+                    }
+                    return;
                 }
-            } catch (e) {}
+                
+                // Toggle peek state
+                this.peekStates[field] = !this.peekStates[field];
+                
+                // Update specific UI element
+                if (field === 'balance') this.renderBalance();
+                else if (this.cachedReport) this.updateStatsUI(this.cachedReport);
+
+                // Toast hint
+                if (this.peekStates[field]) App.toast(`Peeking ${field}...`, 'info');
+            });
         });
 
         this.loadData();
@@ -150,11 +176,13 @@ const DashboardPage = {
         const month = State.get('currentMonth');
 
         try {
-            const [report, transactions, loans] = await Promise.all([
-                API.getMonthlyReport(month),
-                API.getTransactions(month),
-                API.getLoans().catch(() => [])
-            ]);
+            // Ensure this month's data is loaded (no-op if already cached)
+            await DataStore.ensureMonth(month);
+
+            // Get data from DataStore (in-memory, zero network)
+            const transactions = DataStore.get('transactions', month);
+            const loans = DataStore.get('loans');
+            const report = DataStore.computeReport(month);
 
             State.set('transactions', transactions);
             this.cachedReport = report;
@@ -225,19 +253,40 @@ const DashboardPage = {
     },
 
     updateStatsUI(report) {
-        const incomeEl = document.getElementById('stat-income');
-        const expenseEl = document.getElementById('stat-expenses');
-        const salaryEl = document.getElementById('stat-salary');
-        if (incomeEl) incomeEl.textContent = this.privacyEnabled ? '₱ *****' : Utils.formatCurrency(report.effective_income || 0);
-        if (expenseEl) expenseEl.textContent = this.privacyEnabled ? '₱ *****' : Utils.formatCurrency(report.total_expenses || 0);
-        if (salaryEl) salaryEl.textContent = this.privacyEnabled ? '₱ *****' : Utils.formatCurrency(report.salary || 0);
+        ['income', 'expenses', 'salary'].forEach(field => {
+            const el = document.getElementById(`stat-${field}`);
+            const icon = document.getElementById(`peek-icon-${field}`);
+            if (!el) return;
+
+            const val = field === 'salary' ? report.salary : (field === 'income' ? report.effective_income : report.total_expenses);
+            const isPeeked = this.peekStates[field];
+            
+            // Mask if privacy is on and NOT peeked
+            el.textContent = Utils.formatValue(val || 0, this.privacyEnabled && !isPeeked);
+
+            // Handle Peek Icon
+            if (icon) {
+                icon.style.display = this.privacyEnabled ? 'inline-block' : 'none';
+                icon.className = isPeeked ? 'fas fa-eye-slash peek-icon' : 'fas fa-eye peek-icon';
+            }
+        });
     },
 
     renderBalance() {
         const balEl = document.getElementById('balance-amount');
+        const icon = document.getElementById('peek-icon-balance');
         if (!balEl) return;
         
-        if (this.showBalancePercent) {
+        const isPeeked = this.peekStates.balance;
+        // Global privacy forces percentage UNLESS peeked
+        const showPercent = (this.privacyEnabled && !isPeeked) || (!this.privacyEnabled && this.showBalancePercent);
+        
+        if (icon) {
+            icon.style.display = this.privacyEnabled ? 'inline-block' : 'none';
+            icon.className = isPeeked ? 'fas fa-eye-slash peek-icon' : 'fas fa-eye peek-icon';
+        }
+
+        if (showPercent) {
             if (this.currentIncome <= 0) {
                 balEl.textContent = '0.0%';
             } else {
@@ -312,7 +361,7 @@ const DashboardPage = {
                     </div>
                     <div class="list-item-right">
                         <div class="list-item-amount ${isExpense ? 'text-expense' : 'text-income'}">
-                            ${isExpense ? '-' : '+'}${Utils.formatCurrency(txn.amount)}
+                            ${isExpense ? '-' : '+'}${Utils.formatValue(txn.amount, this.privacyEnabled)}
                         </div>
                         <div class="list-item-date">${Utils.formatDate(date, 'short')}</div>
                     </div>
