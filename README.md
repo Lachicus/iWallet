@@ -1,10 +1,22 @@
-# iWallet — 🚀 Your Smart Budget Companion
-
-iWallet is a modern, feature-rich personal finance management tool designed to help you track expenses, manage budgets, and gain deep insights into your financial health. Built for speed and ease of use, it functions as a Progressive Web App (PWA) with a focus on dark-mode aesthetics and powerful features.
+# <p align="center">💳 iWallet</p>
 
 <p align="center">
-  <img src="./static/img/hero.png" width="100%" alt="iWallet Hero Image">
+  <img src="static/img/hero.png" alt="iWallet Banner" width="800">
 </p>
+
+<p align="center">
+  <strong>Your smart budget companion, reimagined for security and simplicity.</strong>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/Flask-000000?style=for-the-badge&logo=flask&logoColor=white" alt="Flask">
+  <img src="https://img.shields.io/badge/Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=black" alt="Firebase">
+  <img src="https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Vercel">
+  <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="MIT License">
+</p>
+
+---
 
 ## ✨ Key Features
 
