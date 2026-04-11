@@ -49,11 +49,16 @@ const Router = {
             container.innerHTML = '';
             container.className = 'page-container';
 
-            // Create page wrapper with animation
+            // Create page wrapper with page transition animation
             const page = document.createElement('div');
-            page.className = 'page animate-fadeIn';
+            page.className = 'page animate-page';
             page.innerHTML = route.render();
             container.appendChild(page);
+
+            // Remove animation class after it plays (for re-trigger on next nav)
+            page.addEventListener('animationend', () => {
+                page.classList.remove('animate-page');
+            }, { once: true });
 
             // Initialize page logic
             if (route.init) {

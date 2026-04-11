@@ -1,5 +1,6 @@
 /**
  * iWallet — App Initialization
+ * v3.0 — Processing overlays + page animations
  * Boots the app, registers routes, and sets up global handlers.
  */
 
@@ -156,7 +157,9 @@ const App = {
                 <label for="new-txn-note">Note (optional)</label>
                 <input type="text" id="new-txn-note" placeholder="What was this for?" maxlength="200">
             </div>
-            <button class="btn btn-primary btn-block" id="btn-save-txn">Add Transaction</button>
+            <button class="btn btn-primary btn-block" id="btn-save-txn">
+                <span class="btn-text">Add Transaction</span>
+            </button>
         `);
 
         const dropdown = document.getElementById('new-txn-category-container');
@@ -193,7 +196,7 @@ const App = {
         // Close dropdown when clicking outside
         document.addEventListener('click', (e) => {
             if (!dropdown.contains(e.target)) dropdown.classList.remove('active');
-        }, { once: true }); // Use once: true for this modal instance, or handle it in closeModal
+        }, { once: true });
 
         let txnType = 'expense';
         document.querySelectorAll('#modal .tab-btn').forEach(btn => {
@@ -210,7 +213,6 @@ const App = {
                         if (activeSavings.length) {
                              const data = activeSavings.map(s => ({ id: s.id, name: s.name, icon: 'fa-piggy-bank' }));
                              optionsContainer.innerHTML = renderCategoryOptions(data);
-                             // Select first
                              const first = data[0];
                              hiddenInput.value = first.id;
                              hiddenInput.dataset.name = first.name;
@@ -244,6 +246,10 @@ const App = {
 
             if (!amount || amount <= 0) { this.toast('Please enter an amount', 'warning'); return; }
 
+            const btn = document.getElementById('btn-save-txn');
+            btn.classList.add('btn-loading');
+            this.showProcessing('Adding transaction...');
+
             try {
                 await API.createTransaction({
                     amount,
@@ -253,10 +259,13 @@ const App = {
                     date: document.getElementById('new-txn-date').value,
                     note: document.getElementById('new-txn-note').value.trim(),
                 });
+                this.hideProcessing();
                 this.closeModal();
                 this.toast(txnType === 'savings' ? 'Saved to Goal!' : 'Transaction added!', 'success');
                 Router.navigate();
             } catch (error) {
+                this.hideProcessing();
+                btn.classList.remove('btn-loading');
                 this.toast(error.message, 'error');
             }
         });
@@ -268,14 +277,23 @@ const App = {
         document.getElementById('modal-title').textContent = title;
         document.getElementById('modal-body').innerHTML = bodyHtml;
         const overlay = document.getElementById('modal-overlay');
-        overlay.hidden = false;
-        requestAnimationFrame(() => overlay.classList.add('show'));
+        // Reset state first (ensure modal starts at translateY(100%))
+        overlay.classList.remove('show');
+        // Double RAF to ensure the browser paints the reset state before animating
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                overlay.classList.add('show');
+            });
+        });
     },
 
     closeModal() {
         const overlay = document.getElementById('modal-overlay');
         overlay.classList.remove('show');
-        setTimeout(() => { overlay.hidden = true; }, 300);
+        // Wait for slide-down transition to finish before clearing content
+        setTimeout(() => {
+            document.getElementById('modal-body').innerHTML = '';
+        }, 450);
     },
 
     // ─── Toast ───
@@ -284,7 +302,7 @@ const App = {
         const container = document.getElementById('toast-container');
         if (!container) return;
 
-        // Sanitize error messages — hide raw server/dev details from users
+        // Sanitize error messages
         const displayMessage = (type === 'error')
             ? Utils.sanitizeErrorMessage(message)
             : message;
@@ -303,6 +321,30 @@ const App = {
         }, 3000);
     },
 
+    // ─── Processing Overlay (for async operations) ───
+
+    showProcessing(message = 'Processing...') {
+        // Remove existing if any
+        this.hideProcessing();
+        const overlay = document.createElement('div');
+        overlay.id = 'processing-overlay';
+        overlay.className = 'processing-overlay';
+        overlay.innerHTML = `
+            <div class="processing-spinner"></div>
+            <div class="processing-text">${Utils.escapeHtml(message)}</div>
+        `;
+        document.body.appendChild(overlay);
+    },
+
+    hideProcessing() {
+        const overlay = document.getElementById('processing-overlay');
+        if (overlay) {
+            overlay.style.opacity = '0';
+            overlay.style.transition = 'opacity 0.2s ease';
+            setTimeout(() => overlay.remove(), 200);
+        }
+    },
+
     // ─── Connection Status Bar ───
 
     _connectionBarTimer: null,
@@ -311,38 +353,32 @@ const App = {
         let bar = document.getElementById('connection-status-bar');
         if (!bar) return;
 
-        // Clear any pending hide timer
         if (this._connectionBarTimer) {
             clearTimeout(this._connectionBarTimer);
             this._connectionBarTimer = null;
         }
 
-        // Update state
         bar.className = 'connection-bar ' + status;
         bar.querySelector('.connection-bar-label').textContent =
             status === 'offline' ? 'Connection Offline' : 'Back Online';
         bar.hidden = false;
 
-        // Force reflow so animation replays
         bar.classList.remove('visible');
         void bar.offsetWidth;
         bar.classList.add('visible');
 
         if (status === 'online') {
-            // Auto-hide after 3 seconds when back online
             this._connectionBarTimer = setTimeout(() => {
                 bar.classList.remove('visible');
                 setTimeout(() => { bar.hidden = true; }, 400);
             }, 3000);
         }
-        // Offline bar stays visible until connection returns
     },
 
     // ─── Service Worker ───
 
     async registerServiceWorker() {
         if ('serviceWorker' in navigator) {
-            // Handle controller change (one-time reload)
             let refreshing = false;
             navigator.serviceWorker.addEventListener('controllerchange', () => {
                 if (refreshing) return;
@@ -353,7 +389,6 @@ const App = {
             try {
                 const registration = await navigator.serviceWorker.register('/static/sw.js');
                 
-                // If there's an update found, let it skipWaiting naturally
                 registration.onupdatefound = () => {
                     const installingWorker = registration.installing;
                     if (installingWorker) {

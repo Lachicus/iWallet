@@ -1,54 +1,510 @@
 /* ═══════════════════════════════════════════════════════════
    iWallet — Page-Specific Styles
+   v3.1 — Prestigious Credit Card Balance + Compact Stats
    ═══════════════════════════════════════════════════════════ */
 
-/* ─── Dashboard ─── */
+/* ═══════════════════════════════════════════════
+   Dashboard — Prestigious Credit Card Hero
+   ═══════════════════════════════════════════════ */
+
 .dashboard-balance {
-    text-align: center;
-    padding: var(--space-xl) var(--space-lg);
-    background: linear-gradient(135deg, var(--color-surface), var(--color-surface-elevated));
-    border-radius: var(--radius-xl);
-    border: 1px solid var(--color-border-light);
-    margin-bottom: var(--space-lg);
     position: relative;
+    padding: 24px 24px 20px;
+    background:
+        linear-gradient(135deg,
+            var(--card-gradient-start) 0%,
+            var(--card-gradient-accent, var(--card-gradient-start)) 35%,
+            var(--card-gradient-end) 100%);
+    border-radius: 16px;
+    margin-bottom: var(--space-md);
     overflow: hidden;
+    cursor: pointer;
+    /* Credit card aspect ratio (85.6mm × 53.98mm ≈ 1.586) */
+    aspect-ratio: 1.586 / 1;
+    max-height: 240px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: var(--card-text);
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow:
+        0 10px 40px rgba(0,0,0,0.25),
+        0 2px 8px rgba(0,0,0,0.1),
+        inset 0 1px 0 rgba(255,255,255,0.1);
+    transition: transform 0.2s ease, box-shadow 0.3s ease;
 }
 
+.dashboard-balance:hover {
+    transform: translateY(-2px);
+    box-shadow:
+        0 14px 48px rgba(0,0,0,0.3),
+        0 4px 12px rgba(0,0,0,0.12),
+        inset 0 1px 0 rgba(255,255,255,0.1);
+}
+
+.dashboard-balance:active {
+    transform: scale(0.985);
+}
+
+/* ─── Diagonal accent stripe ─── */
 .dashboard-balance::before {
     content: '';
     position: absolute;
     top: -50%;
-    right: -30%;
-    width: 200px;
-    height: 200px;
-    background: radial-gradient(circle, var(--color-primary-ghost) 0%, transparent 70%);
+    right: -20%;
+    width: 60%;
+    height: 200%;
+    background: linear-gradient(
+        160deg,
+        transparent 40%,
+        rgba(255,255,255,0.04) 40%,
+        rgba(255,255,255,0.06) 50%,
+        rgba(255,255,255,0.04) 60%,
+        transparent 60%
+    );
     pointer-events: none;
 }
 
+/* ─── Animated shine sweep ─── */
+.dashboard-balance::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -100%;
+    width: 60%;
+    height: 250%;
+    background: linear-gradient(
+        105deg,
+        transparent 42%,
+        rgba(255,255,255,0.06) 45%,
+        rgba(255,255,255,0.10) 50%,
+        rgba(255,255,255,0.06) 55%,
+        transparent 58%
+    );
+    animation: cardShine 8s ease-in-out infinite;
+    pointer-events: none;
+}
+
+/* ─── EMV Chip ─── */
+.card-chip {
+    width: 36px;
+    height: 28px;
+    border-radius: 5px;
+    background:
+        linear-gradient(135deg, #d4a847 0%, #f0d78c 30%, #c4942d 60%, #e8c85e 100%);
+    border: 1px solid rgba(180, 140, 50, 0.4);
+    position: relative;
+    flex-shrink: 0;
+    box-shadow:
+        inset 0 1px 2px rgba(255,255,255,0.3),
+        0 1px 3px rgba(0,0,0,0.2);
+}
+
+/* Chip circuit lines */
+.card-chip::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 4px;
+    right: 4px;
+    height: 1px;
+    background: rgba(100, 70, 20, 0.3);
+}
+
+.card-chip::after {
+    content: '';
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 50%;
+    width: 1px;
+    background: rgba(100, 70, 20, 0.3);
+}
+
+/* ─── NFC Contactless Icon ─── */
+.card-nfc {
+    width: 20px;
+    height: 24px;
+    position: relative;
+    opacity: 0.5;
+    transform: rotate(90deg);
+    flex-shrink: 0;
+}
+
+.card-nfc::before,
+.card-nfc::after {
+    content: '';
+    position: absolute;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    border-left-color: transparent;
+    border-bottom-color: transparent;
+}
+
+.card-nfc::before {
+    width: 10px;
+    height: 10px;
+    top: 7px;
+    left: 5px;
+}
+
+.card-nfc::after {
+    width: 16px;
+    height: 16px;
+    top: 4px;
+    left: 2px;
+}
+
+/* ─── Card Top Row (chip + NFC) ─── */
+.card-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.card-chip-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* ─── Balance area (center of card) ─── */
+.card-balance-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 4px 0;
+}
+
 .balance-label {
-    font-size: var(--font-sm);
-    color: var(--color-text-secondary);
+    font-size: 10px;
+    color: var(--card-text-muted, inherit);
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 1.5px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .balance-amount {
-    font-size: 3.5rem;
+    font-size: 2.2rem;
     font-weight: 700;
-    margin: var(--space-md) 0;
-    letter-spacing: -1px;
+    letter-spacing: -0.5px;
+    color: inherit !important;
+    line-height: 1.1;
 }
 
-.balance-sub {
-    font-size: var(--font-sm);
-    color: var(--color-text-muted);
+/* ─── Card Number Dots ─── */
+.card-number-dots {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 2px;
+    opacity: 0.35;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    font-weight: 500;
 }
 
+.card-number-dots .dot-group {
+    display: flex;
+    gap: 2px;
+}
+
+.card-number-dots .dot-group span {
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.card-number-dots .last-four {
+    font-family: 'SF Mono', 'Consolas', 'Monaco', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+/* ─── Card Footer (name + date + network logo) ─── */
+.card-footer {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+}
+
+.card-holder-area {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.card-holder-label {
+    font-size: 7px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    opacity: 0.45;
+    font-weight: 600;
+}
+
+.card-holder-name {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.card-date-area {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1px;
+}
+
+.card-date-label {
+    font-size: 7px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    opacity: 0.45;
+    font-weight: 600;
+}
+
+.card-date-value {
+    font-size: 11px;
+    font-weight: 600;
+    font-family: 'SF Mono', 'Consolas', 'Monaco', monospace;
+    letter-spacing: 0.5px;
+}
+
+/* ─── Mastercard-style Network Logo ─── */
+.card-network {
+    display: flex;
+    align-items: center;
+    margin-left: 12px;
+}
+
+.card-network-circle {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    opacity: 0.65;
+}
+
+.card-network-circle:first-child {
+    background: #eb001b;
+    z-index: 1;
+}
+
+.card-network-circle:last-child {
+    background: #f79e1b;
+    margin-left: -8px;
+}
+
+/* ─── Privacy Mode Indicator (in balance card) ─── */
+.balance-mode {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    font-size: 8px;
+    font-weight: 700;
+    border-radius: var(--radius-full);
+    background: rgba(255,255,255,0.15);
+    color: inherit;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: all var(--transition-fast);
+}
+
+/* ─── Theme-specific card adjustments ─── */
+[data-theme="light"] .dashboard-balance {
+    box-shadow:
+        0 10px 40px rgba(46, 125, 50, 0.2),
+        0 2px 8px rgba(46, 125, 50, 0.08),
+        inset 0 1px 0 rgba(255,255,255,0.25);
+    border-color: rgba(255,255,255,0.25);
+}
+
+[data-theme="dark"] .dashboard-balance {
+    box-shadow:
+        0 10px 40px rgba(0,0,0,0.5),
+        0 2px 8px rgba(0,0,0,0.2),
+        inset 0 1px 0 rgba(255,255,255,0.05);
+    border-color: rgba(48, 209, 88, 0.12);
+}
+
+[data-theme="dark"] .card-chip {
+    background:
+        linear-gradient(135deg, #b08a30 0%, #d4b04a 30%, #9a7520 60%, #c4a040 100%);
+    border-color: rgba(140, 110, 30, 0.4);
+}
+
+/* ─── Desktop responsiveness ─── */
+@media (min-width: 768px) {
+    .dashboard-balance {
+        /* Drop strict credit-card ratio on desktop — fill container width */
+        aspect-ratio: auto;
+        max-height: none;
+        min-height: 220px;
+        padding: 28px 32px 24px;
+        width: 100%;
+    }
+
+    .balance-amount {
+        font-size: 2.6rem;
+    }
+
+    .card-holder-name {
+        font-size: 13px;
+        letter-spacing: 2px;
+    }
+
+    .card-number-dots {
+        gap: 8px;
+    }
+}
+
+[data-theme="light"] .balance-mode {
+    background: rgba(0,0,0,0.08);
+}
+
+/* ═══════════════════════════════════════════════
+   Dashboard — Compact Stats Row
+   ═══════════════════════════════════════════════ */
+
+.stats-compact {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md);
+}
+
+.stat-compact {
+    background: var(--color-surface);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 0.5px solid var(--color-border-light);
+    border-radius: var(--radius-lg);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: transform var(--transition-fast);
+}
+
+.stat-compact:active {
+    transform: scale(0.97);
+}
+
+.stat-compact-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.stat-compact-icon.income {
+    background: rgba(52, 199, 89, 0.12);
+    color: var(--color-income);
+}
+
+.stat-compact-icon.expense {
+    background: rgba(255, 59, 48, 0.12);
+    color: var(--color-expense);
+}
+
+.stat-compact-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.stat-compact-label {
+    font-size: 11px;
+    color: var(--color-text-secondary);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.stat-compact-value {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ─── Salary Row (full-width compact) ─── */
+.salary-row {
+    background: var(--color-surface);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 0.5px solid var(--color-border-light);
+    border-radius: var(--radius-lg);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-lg);
+}
+
+.salary-row-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.salary-row-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-md);
+    background: rgba(10, 132, 255, 0.12);
+    color: var(--color-info);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.salary-row-label {
+    font-size: 11px;
+    color: var(--color-text-secondary);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.salary-row-value {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.salary-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* ─── Chart ─── */
 .chart-container {
     background: var(--color-surface);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 0.5px solid var(--color-border-light);
     border-radius: var(--radius-lg);
     padding: var(--space-lg);
-    border: 1px solid var(--color-border-light);
     margin-bottom: var(--space-lg);
 }
 
@@ -123,8 +579,9 @@
     text-align: center;
     padding: var(--space-lg) var(--space-md);
     background: var(--color-surface);
+    backdrop-filter: blur(12px);
     border-radius: var(--radius-lg);
-    border: 1px solid var(--color-border-light);
+    border: 0.5px solid var(--color-border-light);
     cursor: pointer;
     transition: all var(--transition-fast);
 }
@@ -161,7 +618,7 @@
     align-items: center;
     justify-content: space-between;
     padding: var(--space-md) 0;
-    border-bottom: 1px solid var(--color-border-light);
+    border-bottom: 0.5px solid var(--color-border-light);
 }
 
 .report-stat-row:last-child {
@@ -199,9 +656,10 @@
 /* ─── Savings & Loans ─── */
 .goal-card {
     background: var(--color-surface);
+    backdrop-filter: blur(12px);
     border-radius: var(--radius-lg);
     padding: var(--space-lg);
-    border: 1px solid var(--color-border-light);
+    border: 0.5px solid var(--color-border-light);
     margin-bottom: var(--space-md);
     cursor: pointer;
     transition: all var(--transition-fast);
@@ -241,8 +699,9 @@
     text-align: center;
     padding: var(--space-lg) var(--space-md);
     background: var(--color-surface);
+    backdrop-filter: blur(12px);
     border-radius: var(--radius-lg);
-    border: 1px solid var(--color-border-light);
+    border: 0.5px solid var(--color-border-light);
 }
 
 .loan-summary-label {
@@ -270,8 +729,9 @@
     gap: var(--space-sm);
     padding: var(--space-md);
     background: var(--color-surface);
+    backdrop-filter: blur(12px);
     border-radius: var(--radius-lg);
-    border: 1px solid var(--color-border-light);
+    border: 0.5px solid var(--color-border-light);
     margin-bottom: var(--space-sm);
     cursor: pointer;
     transition: all var(--transition-fast);
@@ -338,9 +798,10 @@
 /* ─── Share Page ─── */
 .share-card {
     background: var(--color-surface);
+    backdrop-filter: blur(12px);
     border-radius: var(--radius-lg);
     padding: var(--space-lg);
-    border: 1px solid var(--color-border-light);
+    border: 0.5px solid var(--color-border-light);
     margin-bottom: var(--space-md);
     cursor: pointer;
     transition: all var(--transition-fast);
@@ -399,4 +860,3 @@
     width: 100%;
     display: block;
 }
-

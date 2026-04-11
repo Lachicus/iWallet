@@ -1,5 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
    iWallet — Design Tokens (CSS Custom Properties)
+   v3.0 — Pastel Green + Space Theme
    ═══════════════════════════════════════════════════════════ */
 
 :root {
@@ -23,7 +24,7 @@
     --space-2xl: 48px;
 
     /* ─── Typography ─── */
-    --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-family: 'Inter', -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     --font-xs: 12px;
     --font-sm: 14px;
     --font-md: 16px;
@@ -50,35 +51,55 @@
     --transition-base: 0.25s cubic-bezier(0.2, 0, 0, 1);
     --transition-slow: 0.4s cubic-bezier(0.2, 0, 0, 1);
 
+    /* ─── Animation Easings ─── */
+    --ease-spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+    --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+    --transition-page: 0.35s var(--ease-smooth);
+
     /* ─── Layout ─── */
     --top-bar-height: 54px;
-    --bottom-nav-height: 83px; /* iOS tab bar */
+    --bottom-nav-height: 83px;
     --max-content-width: 600px;
     --fab-size: 56px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* ─── Light Mode ─── */
+/* ─── Light Mode — Pastel Green ─── */
 [data-theme="light"] {
-    --color-bg: #F2F2F7;
-    --color-bg-secondary: #E5E5EA;
-    --color-surface: #FFFFFF;
-    --color-surface-elevated: #FFFFFF;
-    --color-surface-hover: #F2F2F7;
-    --color-border: #C6C6C8;
-    --color-border-light: #E5E5EA;
+    --color-bg: #EDF7ED;
+    --color-bg-secondary: #DCF0DC;
+    --color-surface: rgba(255, 255, 255, 0.82);
+    --color-surface-elevated: rgba(255, 255, 255, 0.92);
+    --color-surface-hover: #E0F2E1;
+    --color-border: #B2DFBB;
+    --color-border-light: #C8E6C9;
 
-    --color-text: #000000;
-    --color-text-secondary: #8E8E93;
-    --color-text-muted: #AEAEB2;
+    --color-text: #1B3A1B;
+    --color-text-secondary: #5A7D5A;
+    --color-text-muted: #8CAF8C;
 
-    --color-overlay: rgba(0, 0, 0, 0.4);
-    --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.05);
+    --color-overlay: rgba(0, 0, 0, 0.35);
+    --shadow-card: 0 2px 12px rgba(46, 125, 50, 0.08);
 
-    --glass-bg: rgba(255, 255, 255, 0.75);
-    --glass-border: rgba(255, 255, 255, 0.4);
+    --glass-bg: rgba(255, 255, 255, 0.65);
+    --glass-border: rgba(200, 230, 201, 0.5);
+
+    /* Space pattern (visible mint) */
+    --color-pattern: rgba(129, 199, 132, 0.10);
+    --color-pattern-strong: rgba(102, 187, 106, 0.14);
+    --color-glow: rgba(129, 199, 132, 0.08);
+
+    /* Debit card gradient */
+    --card-gradient-start: #66BB6A;
+    --card-gradient-end: #A5D6A7;
+    --card-gradient-accent: #81C784;
+    --card-text: #FFFFFF;
+    --card-text-muted: rgba(255, 255, 255, 0.55);
 }
 
-/* ─── Dark Mode ─── */
+/* ─── Dark Mode — Retained + Space Enhancements ─── */
 [data-theme="dark"] {
     --color-bg: #000000;
     --color-bg-secondary: #1C1C1E;
@@ -90,7 +111,7 @@
 
     --color-primary: #30D158;
     --color-primary-dark: #248A3D;
-    
+
     --color-text: #FFFFFF;
     --color-text-secondary: #8E8E93;
     --color-text-muted: #636366;
@@ -100,4 +121,16 @@
 
     --glass-bg: rgba(28, 28, 30, 0.75);
     --glass-border: rgba(56, 56, 58, 0.4);
+
+    /* Space pattern (visible emerald) */
+    --color-pattern: rgba(48, 209, 88, 0.10);
+    --color-pattern-strong: rgba(48, 209, 88, 0.16);
+    --color-glow: rgba(48, 209, 88, 0.14);
+
+    /* Debit card gradient */
+    --card-gradient-start: #0a2e1a;
+    --card-gradient-end: #143d2b;
+    --card-gradient-accent: #1a5c3a;
+    --card-text: #E8F5E9;
+    --card-text-muted: rgba(232, 245, 233, 0.5);
 }

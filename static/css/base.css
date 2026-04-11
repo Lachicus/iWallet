@@ -1,5 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
-   iWallet — Base Styles (Reset, Typography, Global)
+   iWallet — Base Styles (Reset, Typography, Global, Patterns)
+   v3.0 — Space-themed background + Animation system
    ═══════════════════════════════════════════════════════════ */
 
 /* ─── Reset ─── */
@@ -28,6 +29,7 @@ body {
     overflow-x: hidden;
     min-height: 100vh;
     min-height: 100dvh;
+    position: relative;
 }
 
 a {
@@ -57,6 +59,78 @@ img {
 
 ul, ol {
     list-style: none;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   Space-Themed Background Pattern (CSS-only)
+   Uses radial-gradient arcs + dots for orbital/constellation effect
+   ═══════════════════════════════════════════════════════════ */
+
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background:
+        /* ── Orbital ring 1 — large, top-right ── */
+        radial-gradient(ellipse 650px 320px at 90% 8%,
+            transparent 67%,
+            var(--color-pattern) 68%,
+            var(--color-pattern) 69%,
+            transparent 70%),
+        /* ── Orbital ring 2 — medium, bottom-left ── */
+        radial-gradient(ellipse 420px 260px at 5% 75%,
+            transparent 64%,
+            var(--color-pattern) 65%,
+            var(--color-pattern) 66%,
+            transparent 67%),
+        /* ── Orbital ring 3 — small, center ── */
+        radial-gradient(ellipse 280px 170px at 55% 55%,
+            transparent 69%,
+            var(--color-pattern) 70%,
+            var(--color-pattern) 71%,
+            transparent 72%),
+        /* ── Orbital ring 4 — tilted, bottom-right ── */
+        radial-gradient(ellipse 380px 200px at 80% 85%,
+            transparent 66%,
+            var(--color-pattern) 67%,
+            var(--color-pattern) 68%,
+            transparent 69%);
+}
+
+/* Constellation dots layer */
+body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        /* Star dots — scattered */
+        radial-gradient(circle 2.5px at 18% 12%, var(--color-pattern-strong) 50%, transparent 51%),
+        radial-gradient(circle 1.5px at 82% 22%, var(--color-pattern-strong) 50%, transparent 51%),
+        radial-gradient(circle 2px at 45% 38%, var(--color-pattern-strong) 50%, transparent 51%),
+        radial-gradient(circle 1px at 72% 48%, var(--color-pattern-strong) 50%, transparent 51%),
+        radial-gradient(circle 2px at 28% 62%, var(--color-pattern-strong) 50%, transparent 51%),
+        radial-gradient(circle 1.5px at 88% 68%, var(--color-pattern-strong) 50%, transparent 51%),
+        radial-gradient(circle 2px at 12% 82%, var(--color-pattern-strong) 50%, transparent 51%),
+        radial-gradient(circle 1.5px at 65% 78%, var(--color-pattern-strong) 50%, transparent 51%),
+        radial-gradient(circle 2.5px at 38% 92%, var(--color-pattern-strong) 50%, transparent 51%),
+        radial-gradient(circle 1px at 92% 88%, var(--color-pattern-strong) 50%, transparent 51%),
+        /* Larger accent dots */
+        radial-gradient(circle 3.5px at 50% 15%, var(--color-glow) 40%, transparent 41%),
+        radial-gradient(circle 3px at 8% 45%, var(--color-glow) 40%, transparent 41%),
+        radial-gradient(circle 4px at 95% 50%, var(--color-glow) 35%, transparent 36%),
+        /* Connector lines simulation via thin gradients */
+        linear-gradient(135deg, transparent 49.5%, var(--color-pattern) 49.5%, var(--color-pattern) 50%, transparent 50%),
+        linear-gradient(45deg, transparent 49.7%, var(--color-pattern) 49.7%, var(--color-pattern) 50%, transparent 50%);
+    background-size:
+        100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%,
+        100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%,
+        100% 100%, 100% 100%, 100% 100%,
+        800px 800px, 600px 600px;
+    opacity: 0.7;
 }
 
 /* ─── Typography ─── */
@@ -122,7 +196,11 @@ h4 { font-size: var(--font-lg); font-weight: 600; line-height: 1.4; }
     flex-direction: column;
 }
 
-/* ─── Animations ─── */
+/* ═══════════════════════════════════════════════════════════
+   Animation Keyframes
+   All animations use transform & opacity only (GPU-accelerated)
+   ═══════════════════════════════════════════════════════════ */
+
 @keyframes fadeIn {
     from { opacity: 0; }
     to { opacity: 1; }
@@ -157,6 +235,75 @@ h4 { font-size: var(--font-lg); font-weight: 600; line-height: 1.4; }
     to { transform: rotate(360deg); }
 }
 
+/* ─── New v3.0 Animations ─── */
+
+@keyframes pageEnter {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes cardEnter {
+    from { opacity: 0; transform: translateY(18px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes fabPulse {
+    0%, 100% { box-shadow: 0 8px 24px rgba(52,199,89,0.35); }
+    50% { box-shadow: 0 8px 32px rgba(52,199,89,0.55), 0 0 40px rgba(52,199,89,0.12); }
+}
+
+@keyframes countReveal {
+    from { opacity: 0; transform: scale(0.85); filter: blur(6px); }
+    to { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+
+@keyframes floatBlob {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(8px, -10px) scale(1.02); }
+    66% { transform: translate(-5px, 5px) scale(0.98); }
+}
+
+@keyframes toastEnter {
+    from { transform: translateY(-20px) scale(0.9); opacity: 0; }
+    to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+@keyframes successPop {
+    0% { transform: scale(0); opacity: 0; }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes cardShine {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+
+/* ─── Animation Utility Classes ─── */
 .animate-fadeIn { animation: fadeIn var(--transition-base) ease both; }
 .animate-slideUp { animation: slideUp var(--transition-slow) ease both; }
 .animate-scaleIn { animation: scaleIn var(--transition-base) ease both; }
+.animate-page { animation: pageEnter 0.35s var(--ease-smooth) both; }
+.animate-card { animation: cardEnter 0.4s var(--ease-spring) both; }
+.animate-count { animation: countReveal 0.5s var(--ease-out-expo) both; }
+
+/* Staggered delays for card grids */
+.animate-stagger > * { animation: cardEnter 0.4s var(--ease-spring) both; }
+.animate-stagger > :nth-child(1) { animation-delay: 0ms; }
+.animate-stagger > :nth-child(2) { animation-delay: 60ms; }
+.animate-stagger > :nth-child(3) { animation-delay: 120ms; }
+.animate-stagger > :nth-child(4) { animation-delay: 180ms; }
+.animate-stagger > :nth-child(5) { animation-delay: 240ms; }
+.animate-stagger > :nth-child(6) { animation-delay: 300ms; }
+
+/* ─── Reduced Motion Support ─── */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+    body::before, body::after {
+        display: none;
+    }
+}

@@ -163,12 +163,16 @@ const SavingsPage = {
             if (!name) { App.toast('Name is required', 'warning'); return; }
             if (!target || target <= 0) { App.toast('Target amount is required', 'warning'); return; }
 
+            const btn = document.getElementById('btn-create-savings');
+            btn.classList.add('btn-loading');
+
             try {
                 await API.createSavings({ name, target_amount: target, current_amount: current, deadline });
                 App.closeModal();
                 App.toast('Goal created!', 'success');
                 this.loadSavings();
             } catch (error) {
+                btn.classList.remove('btn-loading');
                 App.toast(error.message, 'error');
             }
         });
@@ -208,6 +212,9 @@ const SavingsPage = {
         `);
 
         document.getElementById('btn-update-savings')?.addEventListener('click', async () => {
+            const btn = document.getElementById('btn-update-savings');
+            btn.classList.add('btn-loading');
+
             try {
                 await API.updateSavings(s.id, {
                     name: document.getElementById('edit-savings-name').value.trim(),
@@ -220,18 +227,24 @@ const SavingsPage = {
                 App.toast('Goal updated!', 'success');
                 this.loadSavings();
             } catch (error) {
+                btn.classList.remove('btn-loading');
                 App.toast(error.message, 'error');
             }
         });
 
         document.getElementById('btn-delete-savings')?.addEventListener('click', async () => {
             if (!confirm('Delete this savings goal?')) return;
+
+            const btn = document.getElementById('btn-delete-savings');
+            btn.classList.add('btn-loading');
+
             try {
                 await API.deleteSavings(s.id);
                 App.closeModal();
                 App.toast('Goal deleted', 'success');
                 this.loadSavings();
             } catch (error) {
+                btn.classList.remove('btn-loading');
                 App.toast(error.message, 'error');
             }
         });

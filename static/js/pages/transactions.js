@@ -227,6 +227,9 @@ const TransactionsPage = {
             const catSelect = document.getElementById('edit-txn-category');
             const selectedCat = categories.find(c => c.id === catSelect.value);
 
+            const btn = document.getElementById('btn-update-txn');
+            btn.classList.add('btn-loading');
+
             try {
                 await API.updateTransaction(txn.id, {
                     amount,
@@ -241,6 +244,7 @@ const TransactionsPage = {
                 App.toast('Transaction updated!', 'success');
                 this.loadData();
             } catch (error) {
+                btn.classList.remove('btn-loading');
                 App.toast(error.message, 'error');
             }
         });
@@ -249,12 +253,16 @@ const TransactionsPage = {
         document.getElementById('btn-delete-txn')?.addEventListener('click', async () => {
             if (!confirm('Delete this transaction?')) return;
 
+            const btn = document.getElementById('btn-delete-txn');
+            btn.classList.add('btn-loading');
+
             try {
                 await API.deleteTransaction(txn.id);
                 App.closeModal();
                 App.toast('Transaction deleted', 'success');
                 this.loadData();
             } catch (error) {
+                btn.classList.remove('btn-loading');
                 App.toast(error.message, 'error');
             }
         });

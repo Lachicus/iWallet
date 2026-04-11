@@ -113,7 +113,7 @@ const SettingsPage = {
             </div>
 
             <div style="text-align:center; padding:32px 0 16px; color:var(--color-text-muted); font-size:12px; letter-spacing:1px">
-                IWALLET v1.0.0
+                IWALLET v1.3.0
             </div>
         `;
     },
@@ -155,7 +155,7 @@ const SettingsPage = {
         document.getElementById('toggle-privacy')?.addEventListener('change', async (e) => {
             const enabled = e.target.checked;
             try {
-                await API.updateSettings({ 
+                await API.updateSettings({
                     privacy_enabled: enabled,
                     show_percent: enabled // Sync percentage with privacy
                 });
